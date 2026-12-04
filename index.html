@@ -311,7 +311,7 @@
         <section id="active-stage-card" class="glass-panel w-full max-w-xl rounded-3xl p-4 sm:p-7 transition-all duration-300">
 
             <!-- Mod Seçici Sekmeler -->
-            <div class="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-950/75 border border-white/10 mb-5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-950/75 border border-white/10 mb-5">
                 <button
                     type="button"
                     id="tab-zekos"
@@ -336,62 +336,65 @@
                 >
                     🎰 Seyhan &amp; Dmitri
                 </button>
+                <button
+                    type="button"
+                    id="tab-erdal"
+                    onclick="switchMode('erdal')"
+                    class="py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate"
+                >
+                    🪵 Usta Erdal Parke
+                </button>
             </div>
 
             <!-- ========================================================= -->
-            <!-- 1. MOD: ZEKOŞA BAS ("zekoya basayım" sesli & yazılı buton) -->
+            <!-- 1. MOD: ZEKOŞA BASMAK İÇİN TIKLA MİNİ OYUNU               -->
             <!-- ========================================================= -->
-            <div id="mode-zekos" class="flex flex-col items-center text-center py-2 sm:py-4">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-400/25 mb-3">
-                    <span>🔊 HER TIKLAMADA "ZEKOŞA BASAYIM"</span>
-                </div>
+            <div id="mode-zekos" class="flex flex-col items-center text-center">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-400/25 mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+                    İNTERAKTİF TEST MODÜLÜ
+                </span>
 
-                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white tracking-tight mb-2">
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-white mb-2">
                     zekoşa basmak için tıkla
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-400 max-w-md mb-6">
-                    Butona her bastığında hem <strong>"zekoya basayım"</strong> sesi çalar hem de ekranın rastgele yerlerinde parlayan yazılar çıkar.
+                    Ortadaki butona her bastığında ekranın rastgele yerlerinde neon yazılar belirir.
                 </p>
 
-                <!-- İsteğe bağlı özel ses dosyası yükleme veya hazır ses durumu -->
-                <div class="w-full max-w-md mb-5 p-2.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span id="zekos-audio-status" class="text-slate-300 flex items-center gap-1.5">
-                        <i data-lucide="music" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>Yerleşik Ses: zekoşabasayım.mp3</span>
-                    </span>
-                    <label class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30 font-medium cursor-pointer transition">
-                        <span>📁 Farklı .mp3 Seç</span>
-                        <input id="custom-zekos-audio-input" type="file" accept="audio/*" class="hidden" onchange="handleCustomZekosAudio(event)" />
-                    </label>
-                </div>
-
-                <!-- Ana Buton -->
-                <div class="relative flex items-center justify-center my-2">
+                <!-- Dev İnteraktif Merkez Buton -->
+                <div class="relative my-2 flex items-center justify-center">
                     <button
                         type="button"
                         id="zekos-main-btn"
                         onclick="handleZekosClick()"
-                        class="zekos-btn-glow relative px-8 py-5 sm:px-12 sm:py-6 rounded-3xl font-display font-extrabold text-xl sm:text-3xl text-slate-950 bg-gradient-to-r from-cyan-300 via-sky-300 to-purple-400 hover:brightness-110 active:scale-95 transition-all duration-150 cursor-pointer border-2 border-white/60"
+                        class="zekos-btn-glow relative overflow-hidden group w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-br from-cyan-400 via-purple-600 to-pink-500 p-[3px] transition-transform duration-150 active:scale-90 hover:scale-105 cursor-pointer"
                     >
-                        ZEKOŞA BAS!
+                        <div class="w-full h-full rounded-full bg-slate-950/90 group-hover:bg-slate-900/80 flex flex-col items-center justify-center px-4 transition-colors">
+                            <span class="text-3xl sm:text-4xl mb-1.5 group-hover:scale-110 transition-transform">⚡</span>
+                            <span class="font-display font-extrabold text-base sm:text-lg tracking-wider bg-gradient-to-r from-cyan-200 via-white to-pink-200 bg-clip-text text-transparent">
+                                ZEKOŞA BAS!
+                            </span>
+                            <span class="text-[10px] font-mono text-slate-400 mt-1">DOKUN / TIKLA</span>
+                        </div>
                     </button>
                 </div>
 
-                <!-- Skor & İstatistikler -->
-                <div class="grid grid-cols-2 gap-3 w-full max-w-sm mt-7">
-                    <div class="rounded-2xl bg-slate-950/65 border border-white/10 p-3">
-                        <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">TOPLAM BASMA</span>
-                        <span id="zekos-count-display" class="font-display font-extrabold text-2xl sm:text-3xl text-cyan-300">0</span>
+                <!-- Canlı Tıklama & Kombo Sayaçları -->
+                <div class="grid grid-cols-2 gap-3 w-full max-w-xs mt-6">
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">TOPLAM BASIŞ</div>
+                        <div id="zekos-count-display" class="font-display font-extrabold text-2xl text-cyan-300 mt-0.5">0</div>
                     </div>
-                    <div class="rounded-2xl bg-slate-950/65 border border-white/10 p-3">
-                        <span class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">HIZ KOMBO</span>
-                        <span id="zekos-combo-display" class="font-display font-extrabold text-2xl sm:text-3xl text-purple-300">0x</span>
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">SERİ KOMBO</div>
+                        <div id="zekos-combo-display" class="font-display font-extrabold text-2xl text-purple-300 mt-0.5">0x</div>
                     </div>
                 </div>
             </div>
 
             <!-- ========================================================= -->
-            <!-- 2. MOD: JANDARMA MEHMET'TEN KAÇIŞ (Genişletilmiş & Mobil) -->
+            <!-- 2. MOD: JANDARMA MEHMET'TEN KAÇIŞ OYUNU                   -->
             <!-- ========================================================= -->
             <div id="mode-jandarma" class="hidden flex-col">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -400,52 +403,52 @@
                             <span>🚨 Jandarma Mehmet'ten Kaçış</span>
                         </h2>
                         <p class="text-[11px] sm:text-xs text-slate-400">
-                            Başta yavaş başlar, zamanla hızlanır. Şerit değiştir, ⚡ enerji topla, <strong>TURBO</strong> ile barikat aş!
+                            Yavaş başlar, zamanla hızlanır! Barikatlardan kaç, ⚡ enerji topla, Turbo ile üstünden atla.
                         </p>
                     </div>
                     <div class="flex items-center gap-2 text-xs font-mono">
-                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/10">
+                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-white/10">
                             SKOR: <span id="jandarma-score" class="text-cyan-300 font-bold">0</span>
                         </div>
-                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/10">
+                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-white/10">
                             REKOR: <span id="jandarma-best" class="text-amber-300 font-bold">0</span>
                         </div>
-                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/10">
+                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-white/10">
                             TURBO: <span id="jandarma-nitro-text" class="text-purple-300 font-bold">100%</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Geniş & Mobil Uyumlu Oyun Pisti -->
-                <div id="jandarma-track" class="relative w-full h-[54dvh] min-h-[340px] max-h-[510px] rounded-2xl overflow-hidden border border-white/15 bg-slate-950 shadow-inner">
+                <!-- Geniş Oyun Pisti -->
+                <div id="jandarma-track" class="relative w-full h-[50dvh] min-h-[340px] max-h-[480px] rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 shadow-inner">
                     <canvas id="jandarma-canvas" class="w-full h-full block"></canvas>
 
-                    <!-- Başlangıç / Bitiş Katmanı -->
-                    <div id="jandarma-overlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
-                        <span class="text-3xl sm:text-4xl mb-2">🚔💨</span>
+                    <!-- Başlangıç / Yakalanma Katmanı -->
+                    <div id="jandarma-overlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+                        <div class="text-4xl sm:text-5xl mb-2">🚓💨</div>
                         <h3 id="jandarma-overlay-title" class="font-display font-extrabold text-xl sm:text-2xl text-white mb-1">
                             Jandarma Mehmet Peşinde!
                         </h3>
-                        <p id="jandarma-overlay-desc" class="text-xs sm:text-sm text-slate-300 max-w-md mb-4">
-                            Yavaş tempoda başlar ve giderek hızlanır. Sola/Sağa kaç, ⚡ enerji topla, Turbo ile engellerin üzerinden uç!
+                        <p id="jandarma-overlay-desc" class="text-xs sm:text-sm text-slate-300 max-w-md mb-5">
+                            Ok tuşları / A-D veya ekranda sağa-sola kaydırarak şerit değiştir; yukarı kaydır veya Turbo butonuna basarak engellerin üstünden atla!
                         </p>
                         <button
                             type="button"
                             id="jandarma-start-btn"
                             onclick="startJandarmaGame()"
-                            class="px-6 py-3 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 text-slate-950 hover:brightness-110 active:scale-95 transition shadow-lg cursor-pointer"
+                            class="px-6 py-3 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 text-slate-950 shadow-lg shadow-cyan-500/25 hover:brightness-110 active:scale-95 transition cursor-pointer"
                         >
-                            ▶️ KAÇIŞI BAŞLAT
+                            🚀 KAÇIŞI BAŞLAT
                         </button>
                     </div>
                 </div>
 
-                <!-- Mobil & Masaüstü Dokunmatik Kontrol Tuşları -->
-                <div class="grid grid-cols-3 gap-2.5 mt-3">
+                <!-- Mobil & Masaüstü Başparmak Dostu Kontroller -->
+                <div class="grid grid-cols-3 gap-2.5 mt-3.5">
                     <button
                         type="button"
                         onclick="moveJandarmaLane(-1)"
-                        class="py-3.5 sm:py-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm bg-white/10 hover:bg-white/15 active:bg-cyan-500/30 border border-white/15 text-white transition cursor-pointer"
+                        class="py-3.5 sm:py-4 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white transition cursor-pointer"
                     >
                         ⬅️ SOLA KIR
                     </button>
@@ -453,14 +456,14 @@
                         type="button"
                         id="jandarma-turbo-btn"
                         onclick="activateJandarmaTurbo()"
-                        class="py-3.5 sm:py-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm bg-gradient-to-r from-purple-600/80 to-pink-600/80 hover:brightness-110 active:scale-95 border border-purple-300/30 text-white transition cursor-pointer"
+                        class="py-3.5 sm:py-4 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-gradient-to-r from-purple-600/80 to-pink-600/80 hover:brightness-110 active:scale-95 border border-purple-400/40 text-white transition cursor-pointer"
                     >
                         🚀 TURBO ATLA
                     </button>
                     <button
                         type="button"
                         onclick="moveJandarmaLane(1)"
-                        class="py-3.5 sm:py-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm bg-white/10 hover:bg-white/15 active:bg-cyan-500/30 border border-white/15 text-white transition cursor-pointer"
+                        class="py-3.5 sm:py-4 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white transition cursor-pointer"
                     >
                         SAĞA KIR ➡️
                     </button>
@@ -468,87 +471,246 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- 3. MOD: KUMARHANECİ SEYHAN & KIBRIS BABASI DMITRI SLOTU     -->
+            <!-- 3. MOD: KUMARHANECİ SEYHAN & KIBRIS BABASI DMITRI SLOT    -->
             <!-- ========================================================= -->
-            <div id="mode-seyhan" class="hidden flex-col text-center">
-                <div class="flex items-center justify-between gap-2 mb-3">
+            <div id="mode-seyhan" class="hidden flex-col items-center text-center">
+                <div class="flex flex-col items-center gap-1.5 mb-4">
                     <span id="seyhan-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 transition-all duration-300">
                         🎰 SANAL PUAN OTOMATI
                     </span>
-                    <span class="text-[11px] font-mono text-slate-400">
-                        Gerçek para yoktur
-                    </span>
+                    <h2 id="seyhan-modal-title" class="font-display font-extrabold text-xl sm:text-2xl text-white">
+                        Kumarhaneci Seyhan Kapışması
+                    </h2>
+                    <p class="text-xs text-slate-400 max-w-md">
+                        Tamamen eğlence amaçlı sanal puan oyunudur. 5 tur sonunda Seyhan'ı geçersen perde arkasındaki gerçek yüz ortaya çıkar!
+                    </p>
                 </div>
 
-                <!-- KIBRIS BABASI DMITRI ORTAYA ÇIKIŞ KARTI (SEYHAN YENİLİNCE ANİMASYONLA AÇILIR) -->
-                <div id="dmitri-reveal-banner" class="hidden mb-4 rounded-2xl p-3.5 sm:p-4 bg-gradient-to-r from-rose-950/90 via-purple-950/90 to-amber-950/90 border-2 border-rose-400/60 shadow-[0_0_35px_rgba(244,63,94,0.35)]">
-                    <div class="flex items-center gap-3 text-left">
-                        <div id="dmitri-avatar-box" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-400 to-purple-700 flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-lg border border-white/25">
-                            🕶️
-                        </div>
-                        <div>
-                            <div class="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest text-rose-300 font-bold">
-                                <span>🎭 MASKE DÜŞTÜ • GERÇEK YÜZ</span>
+                <!-- Kıbrıs Babası Dmitri Ortaya Çıkış Kartı (Seyhan yenilince animasyonla açılır) -->
+                <div id="dmitri-reveal-banner" class="hidden w-full mb-4 rounded-2xl p-4 bg-gradient-to-r from-rose-950/90 via-slate-950/95 to-amber-950/90 border-2 border-rose-500/60 shadow-[0_0_35px_rgba(244,63,94,0.35)]">
+                    <div class="flex flex-col sm:flex-row items-center gap-3.5 text-center sm:text-left">
+                        <div id="dmitri-avatar-box" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-slate-900 p-[2px] shrink-0 shadow-lg">
+                            <div class="w-full h-full rounded-2xl bg-slate-950 flex flex-col items-center justify-center">
+                                <span class="text-2xl leading-none">🕶️</span>
+                                <span class="text-[9px] font-mono font-bold text-amber-300 mt-0.5">KIBRIS</span>
                             </div>
-                            <h4 class="font-display font-extrabold text-base sm:text-lg text-white leading-tight">
-                                Kıbrıs Babası Dmitri Sahneye Çıktı!
-                            </h4>
-                            <p class="text-[11px] sm:text-xs text-amber-200/90 mt-0.5">
-                                "Seyhan sadece çıraktı evlat... Şimdi <strong>1 özel el</strong> Kıbrıs usulü kapışalım!"
+                        </div>
+                        <div class="flex-1">
+                            <div class="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30 mb-1">
+                                MASKE DÜŞTÜ • GERÇEK YÜZ ORTAYA ÇIKTI!
+                            </div>
+                            <h3 class="font-display font-extrabold text-lg text-white">
+                                Kıbrıs Babası Dmitri
+                            </h3>
+                            <p class="text-xs text-slate-300 mt-0.5">
+                                "Seyhan benim sadece vitrinimdi evlat... Şimdi Kıbrıs usulü <strong>1 özel el</strong> kapışacağız!"
                             </p>
                         </div>
                     </div>
                 </div>
 
-                <h3 id="seyhan-modal-title" class="font-display font-extrabold text-xl sm:text-2xl bg-gradient-to-r from-amber-200 via-yellow-400 to-rose-400 bg-clip-text text-transparent mb-3">
-                    Kumarhaneci Seyhan Kapışması
-                </h3>
-
                 <!-- Skor Tablosu -->
-                <div class="grid grid-cols-3 gap-2 mb-4 bg-slate-950/75 border border-white/10 rounded-2xl p-2.5 sm:p-3">
-                    <div class="text-center">
-                        <span class="block text-[10px] uppercase tracking-wider text-cyan-300 font-semibold">SENİN PUANIN</span>
-                        <span id="seyhan-player-score" class="font-display font-extrabold text-xl sm:text-2xl text-white">100</span>
+                <div class="grid grid-cols-3 gap-2.5 w-full mb-4">
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-2.5">
+                        <div class="text-[10px] font-mono text-slate-400">SENİN PUANIN</div>
+                        <div id="seyhan-player-score" class="font-display font-extrabold text-xl text-emerald-300 mt-0.5">100</div>
                     </div>
-                    <div class="flex flex-col items-center justify-center border-x border-white/10">
-                        <span class="text-[10px] font-mono text-slate-400">KALAN HAK</span>
-                        <span id="seyhan-spins-left" class="font-display font-extrabold text-lg sm:text-xl text-amber-300">5</span>
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-2.5">
+                        <div class="text-[10px] font-mono text-slate-400">KALAN HAK</div>
+                        <div id="seyhan-spins-left" class="font-display font-extrabold text-xl text-cyan-300 mt-0.5">5</div>
                     </div>
-                    <div class="text-center">
-                        <span id="seyhan-opponent-label" class="block text-[10px] uppercase tracking-wider text-rose-400 font-semibold">SEYHAN'IN PUANI</span>
-                        <span id="seyhan-bot-score" class="font-display font-extrabold text-xl sm:text-2xl text-white">100</span>
-                    </div>
-                </div>
-
-                <!-- 3 Makaralı Slot Penceresi -->
-                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 bg-slate-950/90 border-2 border-amber-400/35 rounded-2xl p-3.5 sm:p-5 mb-3 shadow-inner">
-                    <div id="reel-0" class="h-20 sm:h-24 rounded-xl bg-gradient-to-b from-slate-900 to-slate-800 border border-white/10 flex items-center justify-center text-4xl sm:text-5xl select-none">
-                        7️⃣
-                    </div>
-                    <div id="reel-1" class="h-20 sm:h-24 rounded-xl bg-gradient-to-b from-slate-900 to-slate-800 border border-white/10 flex items-center justify-center text-4xl sm:text-5xl select-none">
-                        7️⃣
-                    </div>
-                    <div id="reel-2" class="h-20 sm:h-24 rounded-xl bg-gradient-to-b from-slate-900 to-slate-800 border border-white/10 flex items-center justify-center text-4xl sm:text-5xl select-none">
-                        7️⃣
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-2.5">
+                        <div id="seyhan-opponent-label" class="text-[10px] font-mono text-slate-400">SEYHAN'IN PUANI</div>
+                        <div id="seyhan-bot-score" class="font-display font-extrabold text-xl text-amber-300 mt-0.5">100</div>
                     </div>
                 </div>
 
-                <!-- Durum / Diyalog Kutusu -->
-                <div id="seyhan-status-box" class="min-h-[46px] rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 text-xs sm:text-sm text-amber-100 flex items-center justify-center mb-4">
+                <!-- 3 Makaralı Neon Slot Otomatı -->
+                <div class="w-full rounded-3xl p-4 sm:p-5 bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/40 shadow-[inset_0_0_30px_rgba(251,191,36,0.12)] mb-4">
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                        <div id="reel-0" class="h-24 sm:h-28 rounded-2xl bg-slate-950 border border-white/15 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
+                            7️⃣
+                        </div>
+                        <div id="reel-1" class="h-24 sm:h-28 rounded-2xl bg-slate-950 border border-white/15 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
+                            💎
+                        </div>
+                        <div id="reel-2" class="h-24 sm:h-28 rounded-2xl bg-slate-950 border border-white/15 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
+                            🍒
+                        </div>
+                    </div>
+                    <div class="mt-3 text-[11px] font-mono text-slate-400">
+                        7️⃣7️⃣7️⃣ = +300p • 💎💎💎 = +150p • Üçlü = +90p • İkili = +30p
+                    </div>
+                </div>
+
+                <!-- Durum Mesajı -->
+                <div id="seyhan-status-box" class="w-full rounded-2xl bg-white/[0.04] border border-white/10 px-4 py-3 text-xs sm:text-sm font-medium text-slate-200 mb-4">
                     Seyhan: "Hadi bakalım kolu çek de şansını görelim!"
                 </div>
 
-                <!-- Kolu Çek / Dmitri Final Eli / Tekrar Kapış Butonları -->
-                <div class="flex flex-col sm:flex-row gap-2.5">
-                    <button type="button" id="seyhan-pull-btn" onclick="pullSeyhanLever()" class="flex-grow py-3.5 sm:py-4 px-5 rounded-2xl font-display font-extrabold text-base sm:text-lg text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-rose-500 hover:brightness-110 shadow-[0_0_28px_rgba(245,158,11,0.4)] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2">
-                        <span>🕹️ KOLU ÇEK!</span>
+                <!-- Aksiyon Butonları -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+                    <button
+                        type="button"
+                        id="seyhan-pull-btn"
+                        onclick="pullSeyhanLever()"
+                        class="flex-1 min-w-[180px] py-3.5 px-5 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 shadow-lg shadow-amber-500/25 hover:brightness-110 active:scale-95 transition cursor-pointer"
+                    >
+                        🕹️ KOLU ÇEK!
                     </button>
-                    <button type="button" id="dmitri-final-btn" onclick="startDmitriFinalRound()" class="hidden flex-grow py-3.5 sm:py-4 px-5 rounded-2xl font-display font-extrabold text-sm sm:text-base text-white bg-gradient-to-r from-rose-600 via-purple-600 to-amber-500 hover:brightness-110 shadow-[0_0_30px_rgba(244,63,94,0.5)] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2">
-                        <span>🕶️ DMITRI İLE 1 EL OYNA!</span>
+
+                    <button
+                        type="button"
+                        id="dmitri-final-btn"
+                        onclick="startDmitriFinalRound()"
+                        class="hidden flex-1 min-w-[200px] py-3.5 px-5 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-gradient-to-r from-rose-500 via-red-600 to-amber-500 text-white shadow-lg shadow-rose-500/35 hover:brightness-110 active:scale-95 transition cursor-pointer"
+                    >
+                        🕶️ DMITRI İLE 1 EL OYNA!
                     </button>
-                    <button type="button" id="seyhan-rematch-btn" onclick="resetSeyhanDuel()" class="hidden py-3.5 px-5 rounded-2xl font-display font-bold text-sm text-white bg-gradient-to-r from-cyan-500 to-purple-600 hover:brightness-110 active:scale-95 transition-all cursor-pointer">
-                        🔄 Tekrar Kapış
+
+                    <button
+                        type="button"
+                        id="seyhan-rematch-btn"
+                        onclick="resetSeyhanDuel()"
+                        class="hidden py-3.5 px-5 rounded-2xl font-display font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer"
+                    >
+                        🔄 Yeni Kapışma
                     </button>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 4. MOD: USTA ERDAL İLE PARKE DÖŞEME MİNİ OYUNU (GELİŞMİŞ) -->
+            <!-- ========================================================= -->
+            <div id="mode-erdal" class="hidden flex-col">
+                <!-- Üst Bilgi & Puanlar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="font-display font-extrabold text-lg sm:text-2xl text-white flex items-center gap-2">
+                            <span>🪵 Usta Erdal ile Parke Döşeme</span>
+                            <span id="erdal-level-badge" class="px-2 py-0.5 rounded-lg text-[11px] font-mono bg-amber-500/20 text-amber-300 border border-amber-400/35">
+                                SEVİYE 1 • SALON
+                            </span>
+                        </h2>
+                        <p class="text-[11px] sm:text-xs text-slate-400">
+                            Süre dolmadan Usta Erdal'ın istediği <strong>ahşap ve yönde</strong> parkeyi döşe; hata yaparsan <strong>🔨 Sökme Hakkı</strong> ile kurtar!
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-mono">
+                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/10">
+                            PUAN: <span id="erdal-score" class="text-emerald-300 font-bold">0</span>
+                        </div>
+                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/10">
+                            KOMBO: <span id="erdal-combo" class="text-cyan-300 font-bold">0x</span>
+                        </div>
+                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/10">
+                            SÜRE: <span id="erdal-timer" class="text-amber-300 font-bold">45s</span>
+                        </div>
+                        <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-white/10">
+                            SABIR: <span id="erdal-patience" class="text-rose-300 font-bold">❤️❤️❤️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ana Sahne: Solda Parke Odası, Sağda Usta Erdal -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+                    <!-- Parke Döşeme Alanı (8 Sütun) -->
+                    <div class="md:col-span-8 rounded-2xl bg-slate-950/85 border border-amber-500/25 p-3.5 flex flex-col justify-between">
+                        <!-- Sıradaki Hedef Talimatı & Sökme Hakkı -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] sm:text-xs font-mono text-amber-200 uppercase">HEDEF:</span>
+                                <span id="erdal-target-badge" class="font-display font-extrabold text-xs sm:text-sm text-white px-2.5 py-0.5 rounded-lg bg-amber-500/25 border border-amber-400/40">
+                                    🟫 Meşe • Yatay (➡️)
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                id="erdal-undo-btn"
+                                onclick="useErdalChiselFix()"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-display font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 active:scale-95 transition cursor-pointer"
+                                title="Son hatayı çekiçle düzelt ve 1 sabır geri kazan"
+                            >
+                                🔨 Hata Telafi (<span id="erdal-chisel-count">2</span>)
+                            </button>
+                        </div>
+
+                        <!-- 4x3 = 12 Parke Hücresi -->
+                        <div id="erdal-floor-grid" class="grid grid-cols-4 gap-2 my-1">
+                            <!-- JS ile 12 zemin hücresi oluşturulur -->
+                        </div>
+
+                        <!-- Alt Bilgi & İlerleme Çubuğu -->
+                        <div class="mt-3 pt-2 border-t border-white/10">
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+                                <span>Parlayan <strong class="text-amber-300">Sıradaki Yuvaya</strong> doğru parkeyi çak!</span>
+                                <span id="erdal-progress-text" class="font-mono text-cyan-300">0 / 12</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-white/10">
+                                <div id="erdal-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Taraf: Usta Erdal Karakter Kartı (4 Sütun) -->
+                    <div id="erdal-master-card" class="md:col-span-4 rounded-2xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-white/15 p-3.5 flex flex-col items-center justify-between text-center transition-all duration-300">
+                        <div class="w-full flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>USTABAŞI</span>
+                            <span id="erdal-mood-tag" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">SAKİN</span>
+                        </div>
+
+                        <!-- Erdal Usta Avatarı -->
+                        <div class="my-2 relative flex flex-col items-center">
+                            <div id="erdal-avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-amber-500/25 via-orange-500/20 to-slate-800 border-2 border-amber-400/40 flex flex-col items-center justify-center shadow-lg transition-transform duration-200">
+                                <span id="erdal-face-emoji" class="text-4xl sm:text-5xl leading-none">👷‍♂️</span>
+                                <span id="erdal-prop-emoji" class="text-base mt-0.5">📏</span>
+                            </div>
+                            <span class="mt-2 font-display font-extrabold text-sm sm:text-base text-white">Usta Erdal</span>
+                            <span id="erdal-rank-title" class="text-[10px] text-amber-300/85 font-mono">Rütbe: Acemi Çırak</span>
+                        </div>
+
+                        <!-- Konuşma Balonu -->
+                        <div id="erdal-speech-bubble" class="w-full rounded-xl bg-white/[0.06] border border-white/10 p-2.5 text-xs text-slate-100 leading-snug min-h-[62px] flex items-center justify-center">
+                            "Evlat teraziyi elime aldım, işaretli yere dediğim parkeyi düzgün döşe!"
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parke Seçim Butonları (Seviye 1'de 4 buton, Seviye 2+ 'da Abanoz ile 6 buton) -->
+                <div id="erdal-controls-box" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5">
+                    <button type="button" onclick="placeErdalParquet('mese', 'yatay')" class="py-3 px-2 rounded-2xl font-display font-bold text-xs sm:text-sm bg-amber-900/40 hover:bg-amber-800/55 active:scale-95 border border-amber-400/35 text-amber-100 transition cursor-pointer">
+                        🟫 Meşe Yatay ➡️
+                    </button>
+                    <button type="button" onclick="placeErdalParquet('mese', 'dikey')" class="py-3 px-2 rounded-2xl font-display font-bold text-xs sm:text-sm bg-amber-900/40 hover:bg-amber-800/55 active:scale-95 border border-amber-400/35 text-amber-100 transition cursor-pointer">
+                        🟫 Meşe Dikey ⬇️
+                    </button>
+                    <button type="button" onclick="placeErdalParquet('ceviz', 'yatay')" class="py-3 px-2 rounded-2xl font-display font-bold text-xs sm:text-sm bg-orange-950/60 hover:bg-orange-900/70 active:scale-95 border border-orange-400/35 text-orange-100 transition cursor-pointer">
+                        🟧 Ceviz Yatay ➡️
+                    </button>
+                    <button type="button" onclick="placeErdalParquet('ceviz', 'dikey')" class="py-3 px-2 rounded-2xl font-display font-bold text-xs sm:text-sm bg-orange-950/60 hover:bg-orange-900/70 active:scale-95 border border-orange-400/35 text-orange-100 transition cursor-pointer">
+                        🟧 Ceviz Dikey ⬇️
+                    </button>
+                    <button type="button" id="erdal-abanoz-yatay-btn" onclick="placeErdalParquet('abanoz', 'yatay')" class="hidden py-3 px-2 rounded-2xl font-display font-bold text-xs sm:text-sm bg-slate-800/90 hover:bg-slate-700/90 active:scale-95 border border-purple-400/40 text-purple-100 transition cursor-pointer">
+                        ⬛ Abanoz Yatay ➡️
+                    </button>
+                    <button type="button" id="erdal-abanoz-dikey-btn" onclick="placeErdalParquet('abanoz', 'dikey')" class="hidden py-3 px-2 rounded-2xl font-display font-bold text-xs sm:text-sm bg-slate-800/90 hover:bg-slate-700/90 active:scale-95 border border-purple-400/40 text-purple-100 transition cursor-pointer">
+                        ⬛ Abanoz Dikey ⬇️
+                    </button>
+                </div>
+
+                <!-- Alt Aksiyon Butonları (Sonraki Oda / Sıfırla) -->
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-400">
+                        💡 Arka arkaya hatasız döşersen <strong>Kombo Puanı</strong> katlanır!
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="erdal-next-level-btn" onclick="advanceErdalLevel()" class="hidden px-4 py-2 rounded-xl text-xs font-display font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 hover:brightness-110 active:scale-95 transition cursor-pointer">
+                            🏗️ Sonraki Şantiyeye Geç ➡️
+                        </button>
+                        <button type="button" onclick="resetErdalGame(true)" class="px-4 py-2 rounded-xl text-xs font-display font-bold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition cursor-pointer">
+                            🔄 Baştan Başla
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -580,8 +742,6 @@
         let lastZekosClickTime = 0;
         let isMuted = false;
         let tunnelActive = true;
-        // Varsayılan yerleşik ses dosyası (aynı dizindeki zekoşabasayım.mp3)
-        let customZekosAudioUrl = 'zekoşabasayım.mp3';
         let currentMode = 'zekos';
         let gameAudioCtx = null;
 
@@ -598,17 +758,7 @@
             return gameAudioCtx;
         }
 
-        // Yalnızca seçilen/yerleşik .mp3/.wav ses dosyasını çalar (yapay ses eklemez)
-        function playZekosAudioFile() {
-            if (isMuted || !customZekosAudioUrl) return;
-            try {
-                const audio = new Audio(customZekosAudioUrl);
-                audio.volume = 1.0;
-                audio.play().catch(() => {});
-            } catch (_) {}
-        }
-
-        // Jandarma Mehmet ve Seyhan & Dmitri oyunları için Türkçe sesli replik motoru
+        // Jandarma Mehmet, Seyhan & Dmitri ve Usta Erdal oyunları için Türkçe sesli replik motoru
         function speakGameVoice(text, pitch = 1.0, rate = 1.04) {
             if (isMuted || !('speechSynthesis' in window)) return;
             try {
@@ -719,18 +869,10 @@
                         gain.connect(ctx.destination);
                         osc.start(now + idx * 0.08);
                         osc.stop(now + idx * 0.08 + 0.48);
-                    });
-                }
-            } catch (_) {}
-        }
-
-        // Arayüzdeki herhangi bir butona tıklandığında zekoşabasayım.mp3 dosyasını tetikler
-        document.addEventListener('click', (e) => {
-            const btn = e.target.closest('button');
-            if (!btn) return;
-            if (btn.id === 'zekos-main-btn') return; // Ana buton kendi özel efektleriyle zaten çalar
-            playZekosAudioFile();
-        }, true);
+                });
+            }
+        } catch (_) {}
+    }
 
         /* =====================================================================
            2. ÜST BAR, BİLDİRİM (TOAST) VE LOG YARDIMCILARI
@@ -746,32 +888,30 @@
             };
 
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
             toast.textContent = message;
             container.appendChild(toast);
 
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateY(-6px)';
-                setTimeout(() => toast.remove(), 280);
-            }, 2600);
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
         }
 
-        function appendTerminalLog(htmlMsg) {
+        function appendTerminalLog(htmlLine) {
             const box = document.getElementById('terminal-log-box');
             if (!box) return;
-            const row = document.createElement('div');
-            const now = new Date();
-            const timeStr = now.toTimeString().slice(0, 8);
-            row.innerHTML = `<span class="text-slate-500">[${timeStr}]</span> ${htmlMsg}`;
-            box.appendChild(row);
+            const entry = document.createElement('div');
+            entry.innerHTML = htmlLine;
+            box.appendChild(entry);
             box.scrollTop = box.scrollHeight;
         }
 
         function clearTerminalLog() {
             const box = document.getElementById('terminal-log-box');
             if (box) {
-                box.innerHTML = '<div><span class="text-cyan-400">[SİSTEM]</span> Log geçmişi temizlendi.</div>';
+                box.innerHTML = '<div><span class="text-cyan-400">[SİSTEM]</span> Log temizlendi.</div>';
             }
         }
 
@@ -824,11 +964,11 @@
            ===================================================================== */
         function switchMode(mode) {
             currentMode = mode;
-            const modes = ['zekos', 'jandarma', 'seyhan'];
+            const modes = ['zekos', 'jandarma', 'seyhan', 'erdal'];
             const card = document.getElementById('active-stage-card');
 
             if (card) {
-                if (mode === 'jandarma') {
+                if (mode === 'jandarma' || mode === 'erdal') {
                     card.classList.remove('max-w-xl');
                     card.classList.add('max-w-3xl');
                 } else {
@@ -866,41 +1006,379 @@
             } else {
                 stopJandarmaLoop();
             }
+
+            if (mode === 'erdal') {
+                if (erdalSlots.length === 0 && !erdalGameOver) {
+                    resetErdalGame(true);
+                } else {
+                    startErdalTimer();
+                }
+            } else {
+                stopErdalTimer();
+            }
         }
 
         /* =====================================================================
-           4. MOD 1: ZEKOŞA BAS OYUNU
+           6.5 MOD 4: USTA ERDAL İLE PARKE DÖŞEME MİNİ OYUNU (GELİŞMİŞ)
            ===================================================================== */
-        function handleCustomZekosAudio(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            customZekosAudioUrl = URL.createObjectURL(file);
-            const statusEl = document.getElementById('zekos-audio-status');
-            if (statusEl) {
-                statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i><span class="truncate max-w-[190px] sm:max-w-[240px]">Seçili Ses: ${file.name}</span>`;
-                if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                    window.lucide.createIcons();
-                }
-            }
-            showToast(`"${file.name}" ses dosyası bağlandı!`, 'success');
-            playZekosAudioFile();
+        const erdalLevels = [
+            { level: 1, name: 'SEVİYE 1 • SALON', time: 45, useAbanoz: false },
+            { level: 2, name: 'SEVİYE 2 • LÜKS VİLLA', time: 40, useAbanoz: true },
+            { level: 3, name: 'SEVİYE 3 • SARAY SALONU', time: 35, useAbanoz: true },
+        ];
+
+        const erdalBaseOptions = [
+            { wood: 'mese', dir: 'yatay', label: '🟫 Meşe • Yatay (➡️)', short: '🟫 ➡️' },
+            { wood: 'mese', dir: 'dikey', label: '🟫 Meşe • Dikey (⬇️)', short: '🟫 ⬇️' },
+            { wood: 'ceviz', dir: 'yatay', label: '🟧 Ceviz • Yatay (➡️)', short: '🟧 ➡️' },
+            { wood: 'ceviz', dir: 'dikey', label: '🟧 Ceviz • Dikey (⬇️)', short: '🟧 ⬇️' },
+        ];
+
+        const erdalAbanozOptions = [
+            { wood: 'abanoz', dir: 'yatay', label: '⬛ Abanoz • Yatay (➡️)', short: '⬛ ➡️' },
+            { wood: 'abanoz', dir: 'dikey', label: '⬛ Abanoz • Dikey (⬇️)', short: '⬛ ⬇️' },
+        ];
+
+        const erdalAngryQuotes = [
+            'La oğlum kör müsün?! Yamuk döşedin parkeyi, sök çabuk!',
+            'Eyvah eyvah! Ustalık belgem yandı senin yüzünden, yanlış tahta!',
+            'Ben sana yatay dedim sen dikey koydun, çıraklığa geri dön!',
+            'Müşteri gelip görse ikimizi de kovar, dikkat et evlat!',
+            'Tansiyonum fırladı yine! Şu tahtaya bak Allah aşkına!',
+        ];
+
+        const erdalHappyQuotes = [
+            'Helal olsun evlat, jilet gibi oturdu parke!',
+            'İşte benim çırağım! Teraziden şaşmıyorsun!',
+            'Maşallah, bal dök yala oldu zemin!',
+            'Aferin koçum, böyle devam et yevmiyeni artıracağım!',
+            'Ustalık budur işte! Milim şaşmadı!',
+        ];
+
+        let erdalLevelIndex = 0;
+        let erdalSlots = [];
+        let erdalCurrentIndex = 0;
+        let erdalCurrentTarget = erdalBaseOptions[0];
+        let erdalPatience = 3;
+        let erdalChisels = 2;
+        let erdalScore = 0;
+        let erdalCombo = 0;
+        let erdalTimeLeft = 45;
+        let erdalTimerId = null;
+        let erdalGameOver = false;
+
+        function getErdalAvailableOptions() {
+            const cfg = erdalLevels[erdalLevelIndex] || erdalLevels[0];
+            return cfg.useAbanoz ? [...erdalBaseOptions, ...erdalAbanozOptions] : erdalBaseOptions;
         }
 
+        function updateErdalControlsLayout() {
+            const cfg = erdalLevels[erdalLevelIndex] || erdalLevels[0];
+            const controlsBox = document.getElementById('erdal-controls-box');
+            const abanozY = document.getElementById('erdal-abanoz-yatay-btn');
+            const abanozD = document.getElementById('erdal-abanoz-dikey-btn');
+            const levelBadge = document.getElementById('erdal-level-badge');
+
+            if (levelBadge) levelBadge.textContent = cfg.name;
+
+            if (cfg.useAbanoz) {
+                if (controlsBox) controlsBox.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3.5';
+                if (abanozY) abanozY.classList.remove('hidden');
+                if (abanozD) abanozD.classList.remove('hidden');
+            } else {
+                if (controlsBox) controlsBox.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5';
+                if (abanozY) abanozY.classList.add('hidden');
+                if (abanozD) abanozD.classList.add('hidden');
+            }
+        }
+
+        function pickNextErdalTarget() {
+            const pool = getErdalAvailableOptions();
+            erdalCurrentTarget = pool[Math.floor(Math.random() * pool.length)];
+            const badge = document.getElementById('erdal-target-badge');
+            if (badge) badge.textContent = erdalCurrentTarget.label;
+        }
+
+        function stopErdalTimer() {
+            if (erdalTimerId) {
+                clearInterval(erdalTimerId);
+                erdalTimerId = null;
+            }
+        }
+
+        function startErdalTimer() {
+            stopErdalTimer();
+            if (erdalGameOver || currentMode !== 'erdal') return;
+            erdalTimerId = setInterval(() => {
+                if (erdalGameOver || currentMode !== 'erdal') {
+                    stopErdalTimer();
+                    return;
+                }
+                erdalTimeLeft -= 1;
+                const timerEl = document.getElementById('erdal-timer');
+                if (timerEl) {
+                    timerEl.textContent = `${Math.max(0, erdalTimeLeft)}s`;
+                    timerEl.className = erdalTimeLeft <= 10 ? 'text-rose-400 font-bold animate-pulse' : 'text-amber-300 font-bold';
+                }
+
+                if (erdalTimeLeft === 10) {
+                    setErdalMood('angry', 'Acele et evlat! Müşteri kapıya dayandı, son 10 saniye!');
+                    speakGameVoice('Acele et evlat, son on saniye!', 0.92, 1.08);
+                }
+
+                if (erdalTimeLeft <= 0) {
+                    stopErdalTimer();
+                    erdalGameOver = true;
+                    playGameSfx('siren_caught');
+                    triggerCardShake();
+                    setErdalMood('angry', 'Süre bitti evlat! İş yetişmedi, müşteri parayı kesti!');
+                    speakGameVoice('Süre bitti evlat, iş yetişmedi!', 0.85, 1.02);
+                    renderErdalGrid();
+                }
+            }, 1000);
+        }
+
+        function updateErdalRankLabel() {
+            const rankEl = document.getElementById('erdal-rank-title');
+            if (!rankEl) return;
+            if (erdalScore >= 450) {
+                rankEl.textContent = 'Rütbe: Baş Parke Ustası 👑';
+            } else if (erdalScore >= 220) {
+                rankEl.textContent = 'Rütbe: Kıdemli Kalfa ⭐';
+            } else {
+                rankEl.textContent = 'Rütbe: Acemi Çırak';
+            }
+        }
+
+        function setErdalMood(mood, text) {
+            const card = document.getElementById('erdal-master-card');
+            const tag = document.getElementById('erdal-mood-tag');
+            const face = document.getElementById('erdal-face-emoji');
+            const prop = document.getElementById('erdal-prop-emoji');
+            const bubble = document.getElementById('erdal-speech-bubble');
+            const avatar = document.getElementById('erdal-avatar');
+
+            if (bubble) bubble.textContent = `"${text}"`;
+
+            if (mood === 'angry') {
+                if (card) card.className = 'md:col-span-4 rounded-2xl bg-gradient-to-b from-rose-950/90 to-slate-950/95 border-2 border-rose-500/60 p-3.5 flex flex-col items-center justify-between text-center transition-all duration-300';
+                if (tag) {
+                    tag.textContent = 'KÜPLERE BİNDİ 🤬';
+                    tag.className = 'px-2 py-0.5 rounded-md bg-rose-500/25 text-rose-300 border border-rose-400/40';
+                }
+                if (face) face.textContent = '😡';
+                if (prop) prop.textContent = '🔨💢';
+                if (avatar) {
+                    avatar.classList.remove('animate-bounce');
+                    void avatar.offsetWidth;
+                    avatar.classList.add('animate-bounce');
+                }
+            } else if (mood === 'happy') {
+                if (card) card.className = 'md:col-span-4 rounded-2xl bg-gradient-to-b from-emerald-950/80 to-slate-950/95 border border-emerald-400/50 p-3.5 flex flex-col items-center justify-between text-center transition-all duration-300';
+                if (tag) {
+                    tag.textContent = 'KEYFİ YERİNDE 😎';
+                    tag.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                }
+                if (face) face.textContent = '😄';
+                if (prop) prop.textContent = '👍✨';
+            } else {
+                if (card) card.className = 'md:col-span-4 rounded-2xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-white/15 p-3.5 flex flex-col items-center justify-between text-center transition-all duration-300';
+                if (tag) {
+                    tag.textContent = 'SAKİN';
+                    tag.className = 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+                }
+                if (face) face.textContent = '👷‍♂️';
+                if (prop) prop.textContent = '📏';
+            }
+        }
+
+        function renderErdalGrid() {
+            const grid = document.getElementById('erdal-floor-grid');
+            const scoreEl = document.getElementById('erdal-score');
+            const comboEl = document.getElementById('erdal-combo');
+            const timerEl = document.getElementById('erdal-timer');
+            const patienceEl = document.getElementById('erdal-patience');
+            const chiselEl = document.getElementById('erdal-chisel-count');
+            const progEl = document.getElementById('erdal-progress-text');
+            const progBar = document.getElementById('erdal-progress-bar');
+
+            if (scoreEl) scoreEl.textContent = erdalScore;
+            if (comboEl) comboEl.textContent = `${erdalCombo}x`;
+            if (timerEl) timerEl.textContent = `${Math.max(0, erdalTimeLeft)}s`;
+            if (patienceEl) patienceEl.textContent = erdalPatience > 0 ? '❤️'.repeat(erdalPatience) : '💔';
+            if (chiselEl) chiselEl.textContent = erdalChisels;
+            if (progEl) progEl.textContent = `${erdalCurrentIndex} / 12`;
+            if (progBar) progBar.style.width = `${Math.round((erdalCurrentIndex / 12) * 100)}%`;
+
+            updateErdalRankLabel();
+
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 12; i++) {
+                const cell = document.createElement('div');
+                const item = erdalSlots[i];
+
+                if (item) {
+                    let woodStyle = 'bg-amber-800/55 border-amber-400/50 text-amber-100';
+                    if (item.wood === 'ceviz') {
+                        woodStyle = 'bg-orange-900/65 border-orange-400/50 text-orange-100';
+                    } else if (item.wood === 'abanoz') {
+                        woodStyle = 'bg-slate-800/95 border-purple-400/55 text-purple-100';
+                    }
+
+                    cell.className = `h-14 sm:h-16 rounded-xl border flex flex-col items-center justify-center text-xs sm:text-sm font-bold shadow-inner transition-all ${woodStyle}`;
+                    cell.innerHTML = `<span>${item.short}</span><span class="text-[9px] font-mono opacity-75">#${i + 1}</span>`;
+                } else if (i === erdalCurrentIndex && !erdalGameOver) {
+                    cell.className = 'h-14 sm:h-16 rounded-xl border-2 border-dashed border-amber-300 bg-amber-400/15 flex flex-col items-center justify-center text-[10px] font-mono text-amber-200 animate-pulse';
+                    cell.innerHTML = `<span>SIRADAKİ</span><span>#${i + 1}</span>`;
+                } else {
+                    cell.className = 'h-14 sm:h-16 rounded-xl border border-white/10 bg-slate-900/60 flex items-center justify-center text-[10px] font-mono text-slate-600';
+                    cell.textContent = `#${i + 1}`;
+                }
+
+                grid.appendChild(cell);
+            }
+        }
+
+        function useErdalChiselFix() {
+            if (erdalGameOver) {
+                showToast('Oyun bitti! Baştan başlatabilirsin.', 'warn');
+                return;
+            }
+            if (erdalChisels <= 0) {
+                showToast('Çekiçle hata telafi hakkın kalmadı!', 'warn');
+                return;
+            }
+            if (erdalPatience >= 3) {
+                showToast('Usta Erdal zaten sakin, şu an telafiye gerek yok!', 'info');
+                return;
+            }
+
+            erdalChisels -= 1;
+            erdalPatience = Math.min(3, erdalPatience + 1);
+            playGameSfx('lane');
+            setErdalMood('calm', 'Tamam tamam, çekicimle düzelttim hatanı! Bir daha olmasın evlat.');
+            speakGameVoice('Tamam evlat, çekicimle düzelttim!', 0.96, 1.02);
+            renderErdalGrid();
+        }
+
+        function placeErdalParquet(wood, dir) {
+            if (erdalGameOver) {
+                showToast('Oda bitti veya süre/sabır doldu! Yeniden başlat veya sonraki şantiyeye geç.', 'warn');
+                return;
+            }
+
+            if (wood === erdalCurrentTarget.wood && dir === erdalCurrentTarget.dir) {
+                erdalSlots[erdalCurrentIndex] = { ...erdalCurrentTarget };
+                erdalCurrentIndex += 1;
+                erdalCombo += 1;
+
+                const gained = 10 + Math.min(25, erdalCombo * 3);
+                erdalScore += gained;
+
+                playGameSfx('energy');
+                const quote = erdalHappyQuotes[Math.floor(Math.random() * erdalHappyQuotes.length)];
+                setErdalMood('happy', `${quote} (+${gained}p)`);
+
+                if (erdalCurrentIndex >= 12) {
+                    erdalGameOver = true;
+                    stopErdalTimer();
+                    const timeBonus = erdalTimeLeft * 4;
+                    erdalScore += timeBonus;
+                    playGameSfx('slot_win');
+
+                    const nextBtn = document.getElementById('erdal-next-level-btn');
+                    if (nextBtn) nextBtn.classList.remove('hidden');
+
+                    setErdalMood('happy', `Odayı bitirdin aslan parçası! Hız bonusu: +${timeBonus}p!`);
+                    speakGameVoice('Helal olsun evlat, odayı tertemiz döşedin!', 1.0, 1.04);
+                    appendTerminalLog(`<span class="text-emerald-300">[USTA ERDAL]</span> ${erdalLevels[erdalLevelIndex].name} tamamlandı! Puan: <strong>${erdalScore}</strong>`);
+                } else {
+                    if (erdalCombo % 4 === 0) {
+                        speakGameVoice('Helal olsun evlat, jilet gibi oldu!', 1.04, 1.06);
+                    }
+                    pickNextErdalTarget();
+                }
+            } else {
+                erdalPatience -= 1;
+                erdalCombo = 0;
+                triggerCardShake();
+                playGameSfx('siren_caught');
+
+                const angryQuote = erdalAngryQuotes[Math.floor(Math.random() * erdalAngryQuotes.length)];
+                setErdalMood('angry', angryQuote);
+
+                if (erdalPatience <= 0) {
+                    erdalGameOver = true;
+                    stopErdalTimer();
+                    setErdalMood('angry', 'Yeter artık! Bütün parkeleri mahvettin, topla takım çantanı kovuldun!');
+                    speakGameVoice('Yanlış döşedin evlat, kovuldun!', 0.85, 1.02);
+                    appendTerminalLog('<span class="text-rose-400">[USTA ERDAL]</span> Sabrı taştı ve seni şantiyeden kovdu!');
+                } else {
+                    speakGameVoice('La oğlum yanlış parke döşedin!', 0.88, 1.06);
+                }
+            }
+
+            renderErdalGrid();
+        }
+
+        function advanceErdalLevel() {
+            erdalLevelIndex = (erdalLevelIndex + 1) % erdalLevels.length;
+            resetErdalGame(false);
+            showToast(`${erdalLevels[erdalLevelIndex].name} başladı!`, 'success');
+        }
+
+        function resetErdalGame(fullReset = true) {
+            if (fullReset) {
+                erdalLevelIndex = 0;
+                erdalScore = 0;
+            }
+            const cfg = erdalLevels[erdalLevelIndex] || erdalLevels[0];
+            erdalSlots = [];
+            erdalCurrentIndex = 0;
+            erdalPatience = 3;
+            erdalChisels = 2;
+            erdalCombo = 0;
+            erdalTimeLeft = cfg.time;
+            erdalGameOver = false;
+
+            const nextBtn = document.getElementById('erdal-next-level-btn');
+            if (nextBtn) nextBtn.classList.add('hidden');
+
+            updateErdalControlsLayout();
+            pickNextErdalTarget();
+            setErdalMood('calm', 'Evlat teraziyi elime aldım, süre dolmadan işaretli yere dediğim parkeyi döşe!');
+            renderErdalGrid();
+            startErdalTimer();
+        }
+
+        /* =====================================================================
+           4. MOD 1: ZEKOŞA BASMAK İÇİN TIKLA OYUNU
+           ===================================================================== */
         function spawnRandomZekosCallout() {
             const el = document.createElement('div');
-            const neonColors = ['#00f0ff', '#c084fc', '#ff2a85', '#fbbf24', '#34d399'];
-            const randomColor = neonColors[Math.floor(Math.random() * neonColors.length)];
-            const xPercent = 12 + Math.random() * 76;
-            const yPercent = 14 + Math.random() * 72;
-            const rot = (Math.random() - 0.5) * 26;
-            const fontSize = window.innerWidth < 640 ? (16 + Math.random() * 10) : (20 + Math.random() * 14);
+            const colors = ['#00f0ff', '#c084fc', '#ff2a85', '#34d399', '#fbbf24'];
+            const phrases = [
+                'zekoya basayım',
+                'ZEKOYA BASAYIM!',
+                'zekoya basayım ⚡',
+                'zekoya basayım 🔥',
+            ];
+
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+            const x = 14 + Math.random() * 72; // %14 - %86 arası güvenli mobil alan
+            const y = 16 + Math.random() * 68;
+            const rot = Math.floor(Math.random() * 32) - 16;
+            const size = window.innerWidth < 640 ? (16 + Math.floor(Math.random() * 10)) : (20 + Math.floor(Math.random() * 14));
 
             el.className = 'floating-zekos-text';
-            el.textContent = 'zekoya basayım';
-            el.style.left = `${xPercent}%`;
-            el.style.top = `${yPercent}%`;
-            el.style.color = randomColor;
-            el.style.fontSize = `${fontSize}px`;
+            el.textContent = phrase;
+            el.style.left = `${x}vw`;
+            el.style.top = `${y}vh`;
+            el.style.color = color;
+            el.style.fontSize = `${size}px`;
             el.style.setProperty('--rot', `${rot}deg`);
 
             document.body.appendChild(el);
@@ -922,7 +1400,6 @@
             if (countEl) countEl.textContent = zekosCount;
             if (comboEl) comboEl.textContent = `${zekosCombo}x`;
 
-            playZekosAudioFile();
             spawnRandomZekosCallout();
             triggerCardShake();
 
