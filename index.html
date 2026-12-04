@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEKİŞİM | Sistem Test & Geliştirme Arayüzü</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#06080f',
+                        cardBg: 'rgba(15, 23, 42, 0.55)',
+                        neonCyan: '#00f0ff',
+                        neonPurple: '#8b5cf6',
+                        neonPink: '#ec4899'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 3s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        glow: {
+                            '0%': { textShadow: '0 0 20px rgba(0, 240, 255, 0.4), 0 0 40px rgba(139, 92, 246, 0.2)' },
+                            '100%': { textShadow: '0 0 30px rgba(0, 240, 255, 0.8), 0 0 60px rgba(139, 92, 246, 0.6)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#05070d] text-slate-200 min-h-screen overflow-x-hidden relative selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- İnteraktif Arka Plan Canvas (Fare Etkileşimli Parçacık Ağı) -->
+    <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Dekoratif Arka Plan Işık Küreleri (Ambient Glows) -->
+    <div class="fixed top-[-15%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-600/15 blur-[130px] pointer-events-none z-0 animate-pulse-slow"></div>
+    <div class="fixed bottom-[-15%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-cyan-500/15 blur-[130px] pointer-events-none z-0 animate-pulse-slow"></div>
+
+    <!-- Bildirim / Toast Mesaj Kutusu (alert() yerine kullanılır) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Ana İçerik Sarmalayıcı -->
+    <div class="relative z-10 flex flex-col min-h-screen">
+
+        <!-- Üst Navigasyon Barı (Glassmorphism) -->
+        <header class="sticky top-0 z-40 backdrop-blur-md bg-[#05070d]/70 border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+                <!-- Sol: Küçük Marka İkonu -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 p-[1.5px] shadow-lg shadow-cyan-500/20">
+                        <div class="w-full h-full bg-[#090d16] rounded-[10px] flex items-center justify-center">
+                            <span class="font-display font-extrabold text-xl bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Z</span>
+                        </div>
+                    </div>
+                    <span class="font-display font-bold text-lg tracking-wider text-white">ZEKİŞİM</span>
+                    <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-400">v1.0-BETA</span>
+                </div>
+
+                <!-- Sağ: Sistem Durumu Göstergesi (Canlı Rozet) -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div id="status-badge" onclick="toggleTunnelStatus()" class="cursor-pointer group flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span id="status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span id="status-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        <span id="status-text" class="text-xs sm:text-sm font-medium text-emerald-300 tracking-wide">Tünel & Sunucu Aktif</span>
+                    </div>
+
+                    <button onclick="runQuickPing()" title="Bağlantı Gecikmesini Ölç" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-cyan-400 transition-all active:scale-95">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Ana Sahne (Hero Section) -->
+        <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 flex flex-col justify-center">
+            
+            <!-- Üst Bilgi Etiketi -->
+            <div class="flex justify-center mb-6">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md text-xs sm:text-sm text-cyan-300 shadow-inner">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+                    <span>Geliştirme & Canlı Ortam Test Merkezi</span>
+                </div>
+            </div>
+
+            <!-- Büyük ve Şık ZEKİŞİM Logosu / Başlığı -->
+            <div class="text-center max-w-4xl mx-auto mb-8">
+                <h1 class="font-display font-extrabold text-6xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tight select-none animate-glow">
+                    <span class="bg-gradient-to-r from-cyan-300 via-white to-purple-400 bg-clip-text text-transparent">
+                        ZEKİŞİM
+                    </span>
+                </h1>
+                <p class="mt-6 text-base sm:text-lg md:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed font-light">
+                    Yeni nesil web altyapısı, yüksek hızlı veri tünelleri ve modüler sistem bileşenleri için hazırlanmış 
+                    <span class="text-slate-200 font-medium">interaktif doğrulama ve performans arayüzü.</span>
+                </p>
+            </div>
+
+            <!-- İnteraktif Aksiyon Butonları -->
+            <div class="flex flex-wrap items-center justify-center gap-4 mb-16">
+                <!-- Ana Neon Buton -->
+                <button onclick="triggerSystemTest()" id="test-btn" class="group relative inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-[0_0_30px_rgba(6,182,212,0.4)] hover:shadow-[0_0_45px_rgba(6,182,212,0.65)] transition-all duration-300 active:scale-95 cursor-pointer">
+                    <i data-lucide="zap" class="w-5 h-5 group-hover:rotate-12 transition-transform"></i>
+                    <span>Sistem Testini Başlat</span>
+                </button>
+
+                <!-- Glassmorphism İkincil Buton -->
+                <button onclick="openConsoleModal()" class="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl font-medium text-slate-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 hover:border-purple-400/50 backdrop-blur-md transition-all duration-300 active:scale-95 cursor-pointer">
+                    <i data-lucide="terminal" class="w-5 h-5 text-purple-400"></i>
+                    <span>Canlı Log & Konsol</span>
+                </button>
+
+                <!-- Efekt Değiştirici Buton -->
+                <button onclick="boostParticles()" class="inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl font-medium text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 transition-all duration-300 active:scale-95 cursor-pointer" title="Arka Plan Enerjisini Artır">
+                    <i data-lucide="orbit" class="w-5 h-5"></i>
+                    <span class="hidden sm:inline">Enerji Dalgası</span>
+                </button>
+            </div>
+
+            <!-- Canlı İstatistik / Telemetri Şeridi -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/50 border border-white/10 backdrop-blur-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Tepki Süresi</p>
+                        <p id="metric-ping" class="text-2xl font-display font-bold text-cyan-400 mt-1">14 ms</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                        <i data-lucide="gauge" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/50 border border-white/10 backdrop-blur-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Bağlantı Güvenliği</p>
+                        <p class="text-2xl font-display font-bold text-emerald-400 mt-1">TLS 1.3</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/50 border border-white/10 backdrop-blur-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Aktif Düğümler</p>
+                        <p id="metric-nodes" class="text-2xl font-display font-bold text-purple-400 mt-1">12 / 12</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
+                </div>
+
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/50 border border-white/10 backdrop-blur-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider">Çalışma Süresi</p>
+                        <p id="metric-uptime" class="text-2xl font-display font-bold text-white mt-1">00:00:00</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Amaçlı Örnek Modül Kartları (Glassmorphism + Neon Hover) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Kart 1: Ağ & Tünel Testi -->
+                <div onclick="inspectCard('Ağ & Tünel Katmanı', 'HTTP/3 ve WebSocket bağlantıları başarıyla doğrulandı. Paket kaybı %0.00.')" class="group cursor-pointer relative rounded-3xl p-6 sm:p-8 bg-slate-900/40 hover:bg-slate-900/70 border border-white/10 hover:border-cyan-400/50 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 shadow-xl">
+                    <div class="absolute inset-0 rounded-3xl bg-gradient-to-br from-cyan-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-6 group-hover:scale-110 transition-transform">
+                            <i data-lucide="globe" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-xl text-white">Ağ & Tünel Katmanı</h3>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/20">Hazır</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Dış ağ yönlendirmeleri, SSL sertifika zinciri ve düşük gecikmeli tünel uç noktaları sorunsuz çalışıyor.
+                        </p>
+                        <div class="flex items-center text-xs font-semibold text-cyan-400 group-hover:translate-x-1 transition-transform">
+                            <span>Detayları Test Et</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kart 2: Arayüz & Render Motoru -->
+                <div onclick="inspectCard('Arayüz & Render Motoru', '60 FPS akıcı animasyonlar ve cam efekti gölgelendiricileri (backdrop-filter) aktif.')" class="group cursor-pointer relative rounded-3xl p-6 sm:p-8 bg-slate-900/40 hover:bg-slate-900/70 border border-white/10 hover:border-purple-400/50 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 shadow-xl">
+                    <div class="absolute inset-0 rounded-3xl bg-gradient-to-br from-purple-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-6 group-hover:scale-110 transition-transform">
+                            <i data-lucide="layers" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-xl text-white">Arayüz & Görsel Motor</h3>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/20">60 FPS</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Glassmorphism katmanları, dinamik parçacık fiziği ve duyarlı (responsive) mobil uyumluluk aktif.
+                        </p>
+                        <div class="flex items-center text-xs font-semibold text-purple-400 group-hover:translate-x-1 transition-transform">
+                            <span>Bileşeni Doğrula</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kart 3: Yapay Zeka & API Çekirdeği -->
+                <div onclick="inspectCard('ZEKİŞİM Çekirdek API', 'Tüm uç noktalar (Endpoints) 200 OK yanıtı döndürüyor. Veri akışı stabil.')" class="group cursor-pointer relative rounded-3xl p-6 sm:p-8 bg-slate-900/40 hover:bg-slate-900/70 border border-white/10 hover:border-pink-400/50 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 shadow-xl">
+                    <div class="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-6 group-hover:scale-110 transition-transform">
+                            <i data-lucide="bot" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-xl text-white">ZEKİŞİM Çekirdek API</h3>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/20">Beklemede</span>
+                        </div>
+                        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                            Gelecek modüller, veritabanı bağlantıları ve akıllı servis entegrasyonları için ayrılmış test yuvası.
+                        </p>
+                        <div class="flex items-center text-xs font-semibold text-pink-400 group-hover:translate-x-1 transition-transform">
+                            <span>Bağlantı Simülasyonu</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Alt Bilgi (Footer) -->
+        <footer class="border-t border-white/10 bg-[#05070d]/80 backdrop-blur-md py-6 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    <span>&copy; 2026 <strong class="text-slate-300">ZEKİŞİM</strong> — Sistem Test Ortamı</span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button onclick="copyHostInfo()" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Test Adresini Kopyala</span>
+                    </button>
+                    <span class="text-slate-600">|</span>
+                    <span>Durum: <span class="text-emerald-400 font-medium">Çevrimiçi</span></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- İnteraktif Canlı Konsol Modalı -->
+    <div id="console-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="w-full max-w-2xl rounded-3xl bg-[#0b101d] border border-white/15 shadow-2xl overflow-hidden animate-float" style="animation: none;">
+            <!-- Terminal Üst Bar -->
+            <div class="px-5 py-3.5 bg-white/[0.03] border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                    <span class="ml-2 text-xs font-mono text-slate-400">zekisim@test-node:~# sistem-loglari</span>
+                </div>
+                <button onclick="closeConsoleModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <!-- Terminal İçeriği -->
+            <div id="terminal-output" class="p-5 font-mono text-xs sm:text-sm h-72 overflow-y-auto space-y-2 text-slate-300 bg-[#070a12]">
+                <div class="text-cyan-400">[SİSTEM] ZEKİŞİM test arayüzü başarıyla başlatıldı...</div>
+                <div class="text-emerald-400">[AĞ] Tünel bağlantısı doğrulandı (Port: 443 / HTTPS).</div>
+                <div class="text-slate-400">[BİLGİ] Fare etkileşimli parçacık motoru aktif.</div>
+                <div class="text-purple-400">[HAZIR] Yeni modüller eklenmeye hazır bekliyor.</div>
+            </div>
+            <!-- Terminal Alt Aksiyon -->
+            <div class="px-5 py-3 bg-white/[0.02] border-t border-white/10 flex items-center justify-between">
+                <span class="text-xs text-slate-500">Otomatik teşhis aktif</span>
+                <div class="flex gap-2">
+                    <button onclick="addSimulatedLog()" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 border border-cyan-500/30 transition-colors cursor-pointer">
+                        + Yeni Paket Gönder
+                    </button>
+                    <button onclick="closeConsoleModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 text-slate-300 hover:bg-white/15 transition-colors cursor-pointer">
+                        Kapat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript: İkonlar, Fare Etkileşimli Arka Plan ve İnteraktif Test Fonksiyonları -->
+    <script>
+        // Lucide ikonlarını başlat
+        lucide.createIcons();
+
+        // ---------------------------------------------------------
+        // 1. FARE ETKİLEŞİMLİ PARÇACIK AĞI (CANVAS)
+        // ---------------------------------------------------------
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId;
+        let energyMultiplier = 1;
+
+        const mouse = {
+            x: null,
+            y: null,
+            radius: 160
+        };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                mouse.x = e.touches[0].clientX;
+                mouse.y = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.8;
+                this.baseVx = (Math.random() - 0.5) * 0.7;
+                this.baseVy = (Math.random() - 0.5) * 0.7;
+                // Neon Cyan ve Mor tonları
+                this.color = Math.random() > 0.5 ? 'rgba(0, 240, 255, 0.75)' : 'rgba(139, 92, 246, 0.75)';
+            }
+
+            update() {
+                this.x += this.baseVx * energyMultiplier;
+                this.y += this.baseVy * energyMultiplier;
+
+                // Ekran kenarlarından sekme
+                if (this.x < 0 || this.x > canvas.width) this.baseVx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.baseVy *= -1;
+
+                // Fare etkileşimi (itme/çekme hissi)
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dx = mouse.x - this.x;
+                    const dy = mouse.y - this.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        const force = (mouse.radius - distance) / mouse.radius;
+                        const angle = Math.atan2(dy, dx);
+                        this.x -= Math.cos(angle) * force * 2.5;
+                        this.y -= Math.sin(angle) * force * 2.5;
+                    }
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            // Ekran boyutuna göre optimum parçacık sayısı
+            const count = Math.min(Math.floor((canvas.width * canvas.height) / 13000), 110);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a + 1; b < particles.length; b++) {
+                    const dx = particles[a].x - particles[b].x;
+                    const dy = particles[a].y - particles[b].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 130) {
+                        const opacity = 1 - (distance / 130);
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${opacity * 0.22})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+
+                // Fare ile parçacıklar arası parlak neon çizgiler
+                if (mouse.x !== null && mouse.y !== null) {
+                    const dx = particles[a].x - mouse.x;
+                    const dy = particles[a].y - mouse.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        const opacity = 1 - (distance / mouse.radius);
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${opacity * 0.45})`;
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            connectParticles();
+            animationFrameId = requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            animateCanvas();
+            startUptimeCounter();
+        };
+
+        // ---------------------------------------------------------
+        // 2. İNTERAKTİF TEST FONKSİYONLARI & TOAST BİLDİRİMLERİ
+        // ---------------------------------------------------------
+        function showToast(title, message, type = 'cyan') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const borderColors = {
+                cyan: 'border-cyan-500/40 bg-slate-900/90 text-cyan-300',
+                emerald: 'border-emerald-500/40 bg-slate-900/90 text-emerald-300',
+                purple: 'border-purple-500/40 bg-slate-900/90 text-purple-300',
+                amber: 'border-amber-500/40 bg-slate-900/90 text-amber-300'
+            };
+
+            toast.className = `pointer-events-auto p-4 rounded-2xl border ${borderColors[type] || borderColors.cyan} backdrop-blur-xl shadow-2xl transform transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h4 class="font-display font-bold text-sm text-white">${title}</h4>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">${message}</p>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-white">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Tünel Durumu Rozeti Değiştirici
+        let tunnelActive = true;
+        function toggleTunnelStatus() {
+            tunnelActive = !tunnelActive;
+            const badge = document.getElementById('status-badge');
+            const ping = document.getElementById('status-ping');
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+
+            if (tunnelActive) {
+                badge.className = "cursor-pointer group flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.15)]";
+                ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+                dot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
+                text.className = "text-xs sm:text-sm font-medium text-emerald-300 tracking-wide";
+                text.textContent = "Tünel & Sunucu Aktif";
+                showToast("Bağlantı Aktif", "ZEKİŞİM sunucu tüneli yeniden aktif duruma getirildi.", "emerald");
+            } else {
+                badge.className = "cursor-pointer group flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all duration-300 shadow-[0_0_15px_rgba(245,158,11,0.15)]";
+                ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
+                dot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500";
+                text.className = "text-xs sm:text-sm font-medium text-amber-300 tracking-wide";
+                text.textContent = "Bakım / Test Modu";
+                showToast("Mod Değiştirildi", "Sistem simülasyon amaçlı bakım moduna alındı.", "amber");
+            }
+        }
+
+        // Hızlı Ping Ölçümü
+        function runQuickPing() {
+            const newPing = Math.floor(Math.random() * 14) + 8; // 8ms - 21ms arası
+            document.getElementById('metric-ping').textContent = `${newPing} ms`;
+            showToast("Gecikme Ölçüldü", `ZEKİŞİM uç noktasına paket gönderildi: ${newPing} ms`, "cyan");
+            appendTerminalLog(`[PING] Yanıt süresi: ${newPing}ms - Paket kaybı: %0`);
+        }
+
+        // Ana Sistem Testi Butonu
+        function triggerSystemTest() {
+            const btn = document.getElementById('test-btn');
+            const originalHTML = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Test Çalıştırılıyor...</span>`;
+            lucide.createIcons();
+            
+            boostParticles();
+
+            setTimeout(() => {
+                const ping = Math.floor(Math.random() * 10) + 9;
+                document.getElementById('metric-ping').textContent = `${ping} ms`;
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                lucide.createIcons();
+                
+                showToast("Tüm Testler Başarılı!", `ZEKİŞİM altyapısı %100 kararlılıkla çalışıyor (${ping} ms).`, "emerald");
+                appendTerminalLog(`[TEST] Tam sistem taraması tamamlandı. Durum: BAŞARILI (${ping}ms).`);
+            }, 1100);
+        }
+
+        // Arka Plan Parçacık Enerjisini Geçici Olarak Artır
+        function boostParticles() {
+            energyMultiplier = 4.5;
+            setTimeout(() => {
+                energyMultiplier = 1;
+            }, 1200);
+        }
+
+        // Kart Tıklama İncelemesi
+        function inspectCard(title, detail) {
+            showToast(title, detail, "purple");
+            appendTerminalLog(`[MODÜL] '${title}' kontrol edildi -> OK.`);
+        }
+
+        // Konsol Modal İşlemleri
+        function openConsoleModal() {
+            const modal = document.getElementById('console-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConsoleModal() {
+            const modal = document.getElementById('console-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function appendTerminalLog(text) {
+            const out = document.getElementById('terminal-output');
+            const line = document.createElement('div');
+            const time = new Date().toLocaleTimeString('tr-TR');
+            line.className = 'text-slate-300';
+            line.innerHTML = `<span class="text-slate-500">[${time}]</span> ${text}`;
+            out.appendChild(line);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function addSimulatedLog() {
+            const messages = [
+                "WebSocket veri akışı doğrulandı (200 OK).",
+                "Bellek önbelleği optimize edildi.",
+                "Tünel şifreleme anahtarı yenilendi.",
+                "İstemci arayüz senkronizasyonu tamamlandı."
+            ];
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            appendTerminalLog(`<span class="text-cyan-400">[PAKET]</span> ${randomMsg}`);
+        }
+
+        // Test Adresini Panoya Kopyala (execCommand ile güvenli kopyalama)
+        function copyHostInfo() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href || 'https://zekisim.test';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast("Kopyalandı", "Test adresi panoya kopyalandı.", "cyan");
+            } catch (err) {
+                showToast("Bilgi", "Adres kopyalanamadı.", "amber");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Canlı Çalışma Süresi Sayacı
+        function startUptimeCounter() {
+            let seconds = 0;
+            setInterval(() => {
+                seconds++;
+                const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+                const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+                const secs = String(seconds % 60).padStart(2, '0');
+                document.getElementById('metric-uptime').textContent = `${hrs}:${mins}:${secs}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
