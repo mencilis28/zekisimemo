@@ -251,9 +251,29 @@
     <header class="relative z-20 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
         <div class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5">
             <!-- Marka / Logo -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                    <i data-lucide="cpu" class="w-5 h-5 text-slate-950 stroke-[2.4]"></i>
+            <div class="flex items-center gap-3">
+                <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-950/90 border border-cyan-400/40 p-1.5 flex items-center justify-center shadow-[0_0_20px_rgba(0,240,255,0.22)] shrink-0 overflow-hidden">
+                    <!-- Sunucu dizinindeki mencilis.png dosyasını yükler; dosya yoksa görseldeki amblemin vektörel SVG halini gösterir -->
+                    <img
+                        src="mencilis.png"
+                        alt="ZEKİŞİM Logo"
+                        class="w-full h-full object-contain drop-shadow-[0_0_6px_rgba(255,255,255,0.65)]"
+                        onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                    />
+                    <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden w-full h-full drop-shadow-[0_0_6px_rgba(255,255,255,0.7)]">
+                        <!-- Taç silüeti -->
+                        <path d="M36 32L44 18L53 27L60 14L67 27L76 18L84 32" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Sol ve Sağ Kanatlar -->
+                        <path d="M38 62L14 68L22 76L15 83L25 88L20 96L42 88" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M82 62L106 68L98 76L105 83L95 88L100 96L78 88" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Kıvrımlı Yılan Gövdesi -->
+                        <path d="M60 32C47 32 42 42 42 50C42 60 76 58 76 68C76 78 44 76 44 86C44 95 72 93 66 104C63 109 56 110 53 106" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Yılan Başı ve Gözler -->
+                        <path d="M51 39C51 33 69 33 69 39C69 45 63 50 60 50C57 50 51 45 51 39Z" fill="#070711" stroke="#FFFFFF" stroke-width="3.5"/>
+                        <circle cx="56.5" cy="39" r="1.6" fill="#FFFFFF"/>
+                        <circle cx="63.5" cy="39" r="1.6" fill="#FFFFFF"/>
+                        <path d="M60 50V55M60 55L57.5 58M60 55L62.5 58" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
@@ -311,7 +331,7 @@
         <section id="active-stage-card" class="glass-panel w-full max-w-xl rounded-3xl p-4 sm:p-7 transition-all duration-300">
 
             <!-- Mod Seçici Sekmeler -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-950/75 border border-white/10 mb-5">
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-950/75 border border-white/10 mb-5">
                 <button
                     type="button"
                     id="tab-zekos"
@@ -349,10 +369,20 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     onclick="appendTerminalLog('<span class=\'text-emerald-300\'>[AL-SAT]</span> ZEKOŞLA AL-SAT OYUNU bağlantısına yönlendiriliyor...')"
-                    class="col-span-2 sm:col-span-1 py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-extrabold text-center bg-gradient-to-r from-emerald-500/25 via-teal-500/25 to-cyan-500/25 hover:from-emerald-500/40 hover:to-cyan-500/40 text-emerald-200 border border-emerald-400/45 shadow-sm transition flex items-center justify-center gap-1 truncate"
+                    class="py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-extrabold text-center bg-gradient-to-r from-emerald-500/25 via-teal-500/25 to-cyan-500/25 hover:from-emerald-500/40 hover:to-cyan-500/40 text-emerald-200 border border-emerald-400/45 shadow-sm transition flex items-center justify-center gap-1 truncate"
                     title="ZEKOŞLA AL-SAT OYUNU'na Git"
                 >
                     <span>📈 ZEKOŞLA AL-SAT OYUNU</span>
+                </a>
+                <a
+                    href="https://ayhan.zekisim.fun/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onclick="appendTerminalLog('<span class=\'text-amber-300\'>[ŞÖFÖR AYHAN]</span> ayhan.zekisim.fun adresine yönlendiriliyor...')"
+                    class="py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-extrabold text-center bg-gradient-to-r from-amber-500/25 via-orange-500/25 to-rose-500/25 hover:from-amber-500/40 hover:to-rose-500/40 text-amber-200 border border-amber-400/45 shadow-sm transition flex items-center justify-center gap-1 truncate"
+                    title="Şöför Ayhan Oyununa Git"
+                >
+                    <span>🚐 Şöför Ayhan</span>
                 </a>
             </div>
 
