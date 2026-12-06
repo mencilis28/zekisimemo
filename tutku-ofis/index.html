@@ -1,1 +1,1788 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUTKU OFİS - İsmail'in Kırtasiye Dükkanı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-light: #f3e5d0;
+            --wood-medium: #d4b895;
+            --wood-dark: #8c6239;
+            --paper-bg: #fffdf9;
+        }
 
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f4efe6;
+            background-image: radial-gradient(#e2d7c5 1px, transparent 1px);
+            background-size: 20px 20px;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Özel Kırtasiye Rafı Tasarımı */
+        .shelf-row {
+            background: linear-gradient(180deg, #faf4eb 0%, #efe3d0 88%, #c9a679 88%, #a67c52 100%);
+            border-radius: 12px;
+            box-shadow: 0 6px 12px -2px rgba(100, 70, 40, 0.15), inset 0 2px 4px rgba(255,255,255,0.8);
+            border: 2px solid #d9c2a3;
+        }
+
+        /* Ürün Kartı Animasyonları */
+        .product-card {
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .product-card:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.03);
+        }
+        .product-card:active:not(:disabled) {
+            transform: translateY(0) scale(0.96);
+        }
+
+        /* Müşteri Giriş Animasyonu */
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(30px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .customer-enter {
+            animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Yüzen Para / Puan Bildirimi */
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-45px) scale(1.15); }
+        }
+        .floating-text {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            animation: floatUp 1.1s ease-out forwards;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        /* Sabır Çubuğu Geçişi */
+        .patience-fill {
+            transition: width 0.2s linear, background-color 0.4s ease;
+        }
+
+        /* Özel Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1e9dc;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbb494;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b09571;
+        }
+
+        /* Buton Efektleri */
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        }
+
+        /* Fotokopi Mini Oyun Animasyonu */
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-2deg); }
+            75% { transform: rotate(2deg); }
+        }
+        .printer-shake {
+            animation: shake 0.15s infinite;
+        }
+
+        /* Sohbet Balonu Efektleri */
+        @keyframes chatPop {
+            0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .chat-bubble-anim {
+            animation: chatPop 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ÜST BİLGİ BARI (HEADER) -->
+    <header class="bg-amber-900 text-amber-50 shadow-lg border-b-4 border-amber-950 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Dükkan Tabelası & İsmail -->
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-100 text-amber-900 p-2 rounded-xl shadow-inner border-2 border-amber-300 flex items-center justify-center">
+                    <span class="text-2xl">🏢</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-wider text-amber-100">TUTKU OFİS</h1>
+                        <span id="event-badge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500 text-white animate-pulse shadow">
+                            Özel Gün!
+                        </span>
+                    </div>
+                    <p class="text-xs text-amber-300 font-semibold">İşletmeci: İsmail • <span id="shop-level-name">Mahalle Kırtasiyesi</span></p>
+                </div>
+            </div>
+
+            <!-- İstatistikler ve Kontroller -->
+            <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+                <!-- Gün & Süre -->
+                <div class="bg-amber-950/60 px-3 py-1.5 rounded-xl border border-amber-700/50 flex items-center gap-2">
+                    <span class="text-lg">📅</span>
+                    <div>
+                        <div class="text-[10px] text-amber-300 uppercase font-bold leading-none">Gün <span id="day-number">1</span></div>
+                        <div class="text-sm font-bold text-white leading-tight" id="day-timer">08:00</div>
+                    </div>
+                </div>
+
+                <!-- Kasa Bakiyesi -->
+                <div class="bg-emerald-900/80 px-3.5 py-1.5 rounded-xl border border-emerald-600/50 flex items-center gap-2 shadow-inner">
+                    <span class="text-lg">💰</span>
+                    <div>
+                        <div class="text-[10px] text-emerald-300 uppercase font-bold leading-none">Kasa</div>
+                        <div class="text-base sm:text-lg font-extrabold text-emerald-300 leading-tight"><span id="money-display">250</span> ₺</div>
+                    </div>
+                </div>
+
+                <!-- Dükkan Puanı -->
+                <div class="bg-amber-950/60 px-3 py-1.5 rounded-xl border border-amber-700/50 flex items-center gap-1.5" title="Müşteri Memnuniyeti">
+                    <span class="text-lg">⭐</span>
+                    <span class="text-sm sm:text-base font-bold text-yellow-300" id="rating-display">4.5</span>
+                </div>
+
+                <!-- Toptancı / Geliştirme Butonu -->
+                <button onclick="openWholesaleModal()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-bold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 border border-sky-300">
+                    <span>🚚</span>
+                    <span class="hidden sm:inline">Toptancı & Geliştir</span>
+                    <span class="sm:hidden">Toptancı</span>
+                    <span id="low-stock-dot" class="hidden w-2.5 h-2.5 bg-rose-500 rounded-full border border-white animate-ping"></span>
+                </button>
+
+                <!-- Ses Aç/Kapa -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="bg-amber-800 hover:bg-amber-700 p-2 rounded-xl border border-amber-600 text-lg transition" title="Sesi Aç/Kapat">
+                    🔊
+                </button>
+            </div>
+        </div>
+
+        <!-- Gün İlerleme Çubuğu -->
+        <div class="w-full bg-amber-950 h-1.5">
+            <div id="day-progress-bar" class="bg-gradient-to-r from-amber-400 to-yellow-300 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- BİLDİRİM / OLAY BANNERI -->
+    <div id="event-banner" class="hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white text-center py-1.5 px-4 text-xs sm:text-sm font-bold shadow-md">
+        🎉 <span id="event-banner-text">Bugün özel bir gün!</span>
+    </div>
+
+    <!-- ANA OYUN ALANI -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- SOL PANEL: MÜŞTERİ ALANI & KASA TEZGAHI (5 Kolon) -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+            
+            <!-- Müşteri Karşılama Alanı -->
+            <div class="bg-white/95 rounded-2xl shadow-md border-2 border-amber-200 p-4 flex-1 flex flex-col justify-between relative overflow-hidden min-h-[310px]">
+                <!-- Arka Plan Dekoru -->
+                <div class="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-amber-100/70 to-transparent pointer-events-none"></div>
+
+                <!-- Üst Durum & Fotokopi Mini Görevi Butonu -->
+                <div class="flex items-center justify-between z-10 mb-2">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">
+                        🧑‍💼 Müşteri Tezgahı
+                    </span>
+                    <button id="photocopy-trigger-btn" onclick="openPhotocopyModal()" class="hidden btn-3d bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 animate-bounce">
+                        <span>🖨️</span> Acil Fotokopi İsteği! (+75₺)
+                    </button>
+                </div>
+
+                <!-- Aktif Müşteri Konteyneri -->
+                <div id="customer-area" class="flex-1 flex flex-col items-center justify-center text-center z-10 my-1">
+                    <!-- Dinamik olarak JS ile doldurulacak -->
+                </div>
+
+                <!-- NPC Sohbet Kutusu (Müşteri Varken Açılır) -->
+                <div id="npc-chat-section" class="hidden z-10 mt-2.5 bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 text-left">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1">
+                            <span>💬</span> Müşteriyle Sohbet Et (Esnaf Muhabbeti)
+                        </span>
+                        <span id="chat-turns-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">
+                            Kalan Hak: 2/2
+                        </span>
+                    </div>
+                    
+                    <!-- Sohbet Geçmişi / Müşteri Cevabı -->
+                    <div id="chat-log" class="hidden bg-white rounded-lg p-2 mb-2 border border-amber-200/80 text-xs space-y-1 max-h-[76px] overflow-y-auto shadow-inner">
+                    </div>
+
+                    <!-- Sohbet Seçenekleri Butonları -->
+                    <div id="chat-options" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    </div>
+                </div>
+
+                <!-- Sabır Çubuğu -->
+                <div id="patience-container" class="hidden z-10 mt-2.5">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span class="text-slate-500">Müşteri Sabrı</span>
+                        <span id="patience-text" class="text-emerald-600">Çok Memnun</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5 border border-slate-300">
+                        <div id="patience-bar" class="patience-fill h-full rounded-full bg-emerald-500" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kasa & Hazırlanan Sipariş Tezgahı -->
+            <div class="bg-slate-800 text-white rounded-2xl shadow-lg border-4 border-slate-700 p-4">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🧾</span>
+                        <h2 class="font-bold text-base sm:text-lg text-amber-300">Tezgah / Sepet</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block">Toplam Tutar</span>
+                        <span class="text-xl font-extrabold text-emerald-400"><span id="basket-total">0</span> ₺</span>
+                    </div>
+                </div>
+
+                <!-- Tezgahtaki Ürünler Listesi -->
+                <div id="basket-items" class="min-h-[96px] max-h-[150px] overflow-y-auto bg-slate-900/70 rounded-xl p-2.5 mb-3 flex flex-wrap gap-2 items-center justify-center border border-slate-700/80">
+                    <p class="text-slate-400 text-sm italic">Müşterinin istediği ürünleri raflardan seçin...</p>
+                </div>
+
+                <!-- Aksiyon Butonları -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="clearBasket()" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 px-3 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                        <span>🗑️</span> Temizle
+                    </button>
+                    <button id="deliver-btn" onclick="deliverOrder()" class="col-span-2 btn-3d bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-600 disabled:opacity-60 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-base flex items-center justify-center gap-2">
+                        <span>✅</span> Siparişi Teslim Et
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAĞ PANEL: KIRTASİYE RAFLARI (7 Kolon) -->
+        <section class="lg:col-span-7 bg-white/90 rounded-2xl shadow-md border-2 border-amber-200 p-4 flex flex-col">
+            <!-- Kategori Sekmeleri -->
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3 pb-2 border-b border-amber-100">
+                <h2 class="text-lg sm:text-xl font-bold text-amber-950 flex items-center gap-2">
+                    <span>🗄️</span> Kırtasiye Rafları
+                </h2>
+                <div id="category-tabs" class="flex flex-wrap gap-1.5">
+                    <!-- JS ile kategori butonları gelecek -->
+                </div>
+            </div>
+
+            <!-- Ürün Rafları Grid -->
+            <div id="shelves-container" class="flex-1 overflow-y-auto pr-1 space-y-3 max-h-[540px]">
+                <!-- JS ile ürünler buraya dizilecek -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: HOŞ GELDİN / BAŞLANGIÇ EKRANI -->
+    <div id="welcome-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-2xl relative overflow-hidden">
+            <div class="w-20 h-20 bg-amber-200 rounded-full mx-auto mb-4 flex items-center justify-center text-5xl shadow-inner border-4 border-white">
+                👨‍💼
+            </div>
+            <div class="inline-block bg-amber-900 text-amber-100 text-xs font-extrabold tracking-widest uppercase px-3 py-1 rounded-full mb-2">
+                TUTKU OFİS & KIRTASİYE
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-amber-950 mb-2">TUTKU OFİS'e Hoş Geldin İsmail!</h2>
+            <p class="text-slate-700 text-sm sm:text-base mb-5 leading-relaxed">
+                Merhaba <strong>İsmail</strong>! Kendi dükkanın <strong>TUTKU OFİS</strong>'in kepenklerini açmaya hazır mısın? 
+                Müşterilerin siparişlerini raflardan topla, onlarla sıcak esnaf sohbetleri ederek sabırlarını ve bahşişlerini artır!
+            </p>
+            
+            <div class="bg-white/80 rounded-2xl p-4 mb-6 text-left text-xs sm:text-sm space-y-2 border border-amber-200">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">⚡</span>
+                    <span><strong>Hızlı Servis:</strong> Müşteri sabrı bitmeden doğru ürünleri teslim et, yüksek bahşiş kap!</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">💬</span>
+                    <span><strong>Esnaf Sohbeti:</strong> Her müşteriyle 2 kez sohbet edebilir, sabrını artırıp ekstra bahşiş kazanabilirsin.</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="text-lg">📦</span>
+                    <span><strong>Stok & Toptancı:</strong> Biten ürünleri Toptancı'dan yenile, yeni raflar aç.</span>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-lg py-3.5 rounded-2xl shadow-lg">
+                🚀 TUTKU OFİS'i Aç! (Kepenkleri Kaldır)
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 2: TOPTANCI VE DÜKKAN GELİŞTİRME -->
+    <div id="wholesale-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white border-4 border-sky-400 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-sky-600 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🚚</span>
+                    <div>
+                        <h3 class="text-xl font-bold">Toptancı & Dükkan Geliştirme</h3>
+                        <p class="text-xs text-sky-100">Mevcut Kasa: <strong class="text-yellow-300 text-sm"><span id="modal-money">0</span> ₺</strong></p>
+                    </div>
+                </div>
+                <button onclick="closeWholesaleModal()" class="bg-sky-800 hover:bg-sky-700 text-white w-9 h-9 rounded-xl font-bold text-lg flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Modal Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-3 gap-2">
+                <button id="tab-stock-btn" onclick="switchWholesaleTab('stock')" class="px-4 py-2.5 font-bold text-sm rounded-t-xl bg-white text-sky-700 border-t-2 border-x-2 border-slate-200 -mb-px">
+                    📦 Stok Yenile & Yeni Ürün Aç
+                </button>
+                <button id="tab-upgrade-btn" onclick="switchWholesaleTab('upgrade')" class="px-4 py-2.5 font-bold text-sm rounded-t-xl text-slate-500 hover:text-slate-800">
+                    ✨ Dükkan Geliştirmeleri
+                </button>
+            </div>
+
+            <!-- Modal Content -->
+            <div id="wholesale-content" class="p-4 sm:p-6 overflow-y-auto flex-1 bg-white">
+                <!-- JS ile doldurulacak -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-100 px-5 py-3 border-t border-slate-200 flex justify-between items-center">
+                <button onclick="restockAll()" class="btn-3d bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm">
+                    🔄 Tüm Eksik Stokları Doldur (<span id="restock-all-cost">0</span> ₺)
+                </button>
+                <button onclick="closeWholesaleModal()" class="btn-3d bg-slate-700 hover:bg-slate-600 text-white font-bold px-5 py-2 rounded-xl text-sm">
+                    Dükkana Dön
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: GÜN SONU Z RAPORU -->
+    <div id="day-end-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div class="text-5xl mb-2">🧾</div>
+            <h3 class="text-2xl font-extrabold text-amber-950">Gün <span id="report-day">1</span> - Z Raporu</h3>
+            <p class="text-xs text-slate-500 font-semibold mb-4">TUTKU OFİS (İsmail) Günlük Kasa Özeti</p>
+
+            <div class="bg-white rounded-2xl p-4 border-2 border-dashed border-amber-300 space-y-2.5 text-sm mb-5">
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Memnun Müşteri:</span>
+                    <strong class="text-emerald-600" id="report-served">0</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Kaçan / Kızgın Müşteri:</span>
+                    <strong class="text-rose-600" id="report-missed">0</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Günlük Ciro:</span>
+                    <strong class="text-slate-800"><span id="report-revenue">0</span> ₺</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-600">Kazanılan Bahşiş:</span>
+                    <strong class="text-amber-600">+<span id="report-tips">0</span> ₺</strong>
+                </div>
+                <div class="border-t border-slate-200 pt-2 flex justify-between text-base">
+                    <span class="font-bold text-slate-800">Güncel Kasa:</span>
+                    <strong class="font-extrabold text-emerald-600"><span id="report-total-money">0</span> ₺</strong>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="openWholesaleFromReport()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-bold py-3 rounded-xl text-sm">
+                    🚚 Toptancıya Git
+                </button>
+                <button onclick="startNextDay()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm">
+                    ☀️ Yeni Güne Başla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: FOTOKOPİ MİNİ OYUNU -->
+    <div id="photocopy-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-purple-500 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div id="printer-icon" class="text-6xl mb-3 inline-block">🖨️</div>
+            <h3 class="text-xl font-extrabold text-purple-900 mb-1">Acil Ödev Çıktısı!</h3>
+            <p class="text-xs text-slate-600 mb-4">Öğrenci derse yetişecek! Çıktıları hazırlamak için butona hızlıca bas!</p>
+            
+            <div class="w-full h-5 bg-slate-200 rounded-full overflow-hidden p-0.5 mb-2 border border-slate-300">
+                <div id="photocopy-progress" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-75" style="width: 0%"></div>
+            </div>
+            <p class="text-xs font-bold text-purple-700 mb-5"><span id="photocopy-count">0</span> / 15 Sayfa Basıldı</p>
+
+            <button onclick="clickPhotocopy()" class="btn-3d w-full bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white font-extrabold py-4 rounded-2xl text-lg shadow-lg">
+                📄 YAZDIR! (TIKLA)
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST UYARI KUTUSU -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toast-content" class="bg-slate-900 text-white px-5 py-2.5 rounded-full shadow-xl font-bold text-sm flex items-center gap-2 border border-slate-700">
+            <span id="toast-icon">ℹ️</span>
+            <span id="toast-text">Bildirim</span>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. SES EFEKTLERİ MOTORU (WEB AUDIO API - HARİCİ DOSYA GEREKTİRMEZ)
+           ========================================================================== */
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            playTone(freq, type, duration, delay = 0, vol = 0.15) {
+                if (!this.enabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            },
+
+            // Tatlı Kasa Sesi (Ka-Ching!)
+            playCash() {
+                this.playTone(987.77, 'sine', 0.12, 0, 0.2);     // B5
+                this.playTone(1318.51, 'triangle', 0.35, 0.09, 0.25); // E6
+            },
+
+            // Müşteri Geliş Kapı Zili (Ding-Dong)
+            playBell() {
+                this.playTone(659.25, 'sine', 0.25, 0, 0.15);    // E5
+                this.playTone(523.25, 'sine', 0.4, 0.2, 0.15);   // C5
+            },
+
+            // Ürün Seçme Tık Sesi
+            playPop() {
+                this.playTone(520, 'sine', 0.08, 0, 0.12);
+            },
+
+            // Hata / Yanlış Ürün Sesi
+            playError() {
+                this.playTone(220, 'sawtooth', 0.18, 0, 0.15);
+                this.playTone(180, 'sawtooth', 0.22, 0.12, 0.15);
+            },
+
+            // Fotokopi Makinesi Sesi
+            playPrint() {
+                this.playTone(320, 'square', 0.06, 0, 0.08);
+            }
+        };
+
+        function toggleSound() {
+            SoundEngine.enabled = !SoundEngine.enabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            btn.textContent = SoundEngine.enabled ? '🔊' : '🔇';
+            showToast(SoundEngine.enabled ? 'Ses efektleri açıldı' : 'Ses efektleri kapatıldı', SoundEngine.enabled ? '🔊' : '🔇');
+        }
+
+        /* ==========================================================================
+           2. OYUN VERİTABANI (ÜRÜNLER, MÜŞTERİ PROFİLLERİ, GELİŞTİRMELER, OLAYLAR)
+           ========================================================================== */
+        const CATEGORIES = [
+            { id: 'all', name: 'Tümü', icon: '🏪' },
+            { id: 'kalem', name: 'Kalemler', icon: '✏️' },
+            { id: 'defter', name: 'Defter & Kağıt', icon: '📓' },
+            { id: 'sanat', name: 'Boya & Sanat', icon: '🎨' },
+            { id: 'ofis', name: 'Okul & Ofis', icon: '📐' }
+        ];
+
+        const INITIAL_PRODUCTS = [
+            // Başlangıçta Açık Olan Temel Ürünler
+            { id: 'kursun_kalem', name: 'Kurşun Kalem', category: 'kalem', icon: '✏️', price: 10, cost: 5, stock: 15, maxStock: 25, unlocked: true, unlockCost: 0 },
+            { id: 'kirmizi_kalem', name: 'Kırmızı Kalem', category: 'kalem', icon: '🖍️', price: 12, cost: 6, stock: 12, maxStock: 25, unlocked: true, unlockCost: 0 },
+            { id: 'silgi', name: 'Sınav Silgisi', category: 'kalem', icon: '🧼', price: 15, cost: 7, stock: 12, maxStock: 20, unlocked: true, unlockCost: 0 },
+            { id: 'kareli_defter', name: 'Kareli Defter', category: 'defter', icon: '📘', price: 35, cost: 18, stock: 10, maxStock: 20, unlocked: true, unlockCost: 0 },
+            { id: 'cizgili_defter', name: 'Çizgili Defter', category: 'defter', icon: '📙', price: 35, cost: 18, stock: 10, maxStock: 20, unlocked: true, unlockCost: 0 },
+            { id: 'kalemtiras', name: 'Kalemtıraş', category: 'ofis', icon: '⚙️', price: 15, cost: 7, stock: 10, maxStock: 20, unlocked: true, unlockCost: 0 },
+
+            // Sonradan Toptancıdan Açılabilen Ürünler
+            { id: 'fosforlu_kalem', name: 'Fosforlu Kalem', category: 'kalem', icon: '🖊️', price: 25, cost: 12, stock: 0, maxStock: 20, unlocked: false, unlockCost: 90 },
+            { id: 'uc_kutusu', name: '0.7 Uç Kutusu', category: 'kalem', icon: '🥢', price: 20, cost: 9, stock: 0, maxStock: 25, unlocked: false, unlockCost: 75 },
+            { id: 'sunum_dosyasi', name: 'Sunum Dosyası', category: 'defter', icon: '📁', price: 30, cost: 15, stock: 0, maxStock: 20, unlocked: false, unlockCost: 110 },
+            { id: 'a4_kagit', name: 'A4 Fotokopi Kağıdı', category: 'defter', icon: '📄', price: 85, cost: 45, stock: 0, maxStock: 15, unlocked: false, unlockCost: 220 },
+            { id: 'pastel_boya', name: 'Pastel Boya Seti', category: 'sanat', icon: '🖍️', price: 65, cost: 32, stock: 0, maxStock: 15, unlocked: false, unlockCost: 160 },
+            { id: 'sulu_boya', name: 'Sulu Boya', category: 'sanat', icon: '🎨', price: 55, cost: 28, stock: 0, maxStock: 15, unlocked: false, unlockCost: 140 },
+            { id: 'cetvel_seti', name: 'Cetvel & Pergel Seti', category: 'ofis', icon: '📐', price: 45, cost: 22, stock: 0, maxStock: 15, unlocked: false, unlockCost: 130 },
+            { id: 'hesap_makinesi', name: 'Hesap Makinesi', category: 'ofis', icon: '🧮', price: 140, cost: 75, stock: 0, maxStock: 10, unlocked: false, unlockCost: 320 },
+            { id: 'okul_cantasi', name: 'Okul Sırt Çantası', category: 'ofis', icon: '🎒', price: 280, cost: 150, stock: 0, maxStock: 8, unlocked: false, unlockCost: 500 }
+        ];
+
+        const UPGRADES = [
+            {
+                id: 'coffee_corner',
+                name: 'Bekleme Köşesi & Çay İkramı',
+                desc: 'Müşterilerin sabır süresini %25 artırır.',
+                icon: '☕',
+                cost: 180,
+                level: 0,
+                maxLevel: 3
+            },
+            {
+                id: 'barcode_scanner',
+                name: 'Hızlı Barkod Okuyucu',
+                desc: 'Her başarılı satıştan ekstra +10 ₺ hız bonusu kazandırır.',
+                icon: '📟',
+                cost: 240,
+                level: 0,
+                maxLevel: 3
+            },
+            {
+                id: 'neon_sign',
+                name: 'Işıklı Yeni Tabela & Vitrin',
+                desc: 'Bahşiş oranlarını %30 artırır ve dükkan prestijini yükseltir.',
+                icon: '✨',
+                cost: 300,
+                level: 0,
+                maxLevel: 3
+            },
+            {
+                id: 'big_warehouse',
+                name: 'Geniş Arka Depo',
+                desc: 'Tüm ürünlerin maksimum stok kapasitesini +10 artırır.',
+                icon: '🏢',
+                cost: 260,
+                level: 0,
+                maxLevel: 2
+            }
+        ];
+
+        const CUSTOMER_PROFILES = [
+            {
+                type: 'İlkokul Öğrencisi',
+                names: ['Ali', 'Zeynep', 'Efe', 'Elif', 'Mert'],
+                avatars: ['🧒', '👧', '👦'],
+                patience: 32,
+                greetings: [
+                    'İsmail Abi merhaba! Öğretmenimiz bunları istedi:',
+                    'Abi kolay gelsin, harçlığımla şunları alabilir miyim?',
+                    'Merhaba İsmail Abi, yarın resim dersimiz var da:'
+                ],
+                chats: [
+                    {
+                        prompt: '👋 Hoş geldin ufaklık, dersler nasıl?',
+                        reply: 'Çok iyi İsmail Abi! Matematikten 100 aldım, annem de Tutku Ofis\'ten istediğini al dedi!',
+                        patienceBonus: 5,
+                        tipBonus: 5
+                    },
+                    {
+                        prompt: '🍬 Çantan çok havalıymış, okula hazır mısın?',
+                        reply: 'Teşekkürler abi! En sevdiğim kırtasiye burası, her şey çok renkli!',
+                        patienceBonus: 4,
+                        tipBonus: 3
+                    },
+                    {
+                        prompt: '✏️ Kalemlerini kaybetme sakın ha!',
+                        reply: 'Hihi tamam İsmail Abi, söz bu sefer hepsini kalem kutuma koyacağım!',
+                        patienceBonus: 4,
+                        tipBonus: 4
+                    }
+                ]
+            },
+            {
+                type: 'Lise Öğrencisi',
+                names: ['Burak', 'Selin', 'Kaan', 'İrem', 'Arda'],
+                avatars: ['🧑', '👩', '🧑‍🎓'],
+                patience: 28,
+                greetings: [
+                    'Selam İsmail Abi, teneffüste hemen şunları kapıp gideyim:',
+                    'Abi yazılı haftası başladı, acil şunlar lazım:',
+                    'Kolay gelsin abi, çantaya şunları atalım:'
+                ],
+                chats: [
+                    {
+                        prompt: '📚 Sınavlar ne zaman başlıyor gençler?',
+                        reply: 'Pazartesi başlıyor İsmail Abi! Bütün sınıf Tutku Ofis\'e akın edecek hazırlıklı ol.',
+                        patienceBonus: 5,
+                        tipBonus: 6
+                    },
+                    {
+                        prompt: '☕ Uykusuz gibisin, sabah kahvesi içtin mi?',
+                        reply: 'Gece test çözdüm abi, buranın sohbeti bile ayılttı beni eyvallah!',
+                        patienceBonus: 6,
+                        tipBonus: 5
+                    },
+                    {
+                        prompt: '🤝 Gençlere her zaman desteğimiz tam!',
+                        reply: 'Adamsın İsmail Abi! Okul çıkışında arkadaşları da buraya getireceğim.',
+                        patienceBonus: 4,
+                        tipBonus: 8
+                    }
+                ]
+            },
+            {
+                type: 'Üniversite Öğrencisi',
+                names: ['Emre', 'Deniz', 'Buse', 'Caner'],
+                avatars: ['🧑‍💻', '👩‍🎓', '🧔'],
+                patience: 26,
+                greetings: [
+                    'İsmail Abi selam, vize notları için şunları alacaktım:',
+                    'Abi proje teslimi var, şunlar mevcut mu?',
+                    'Kolay gelsin, bana şu listeyi hazırlayabilir misin?'
+                ],
+                chats: [
+                    {
+                        prompt: '🎓 Bölüm nasıl gidiyor, proje yetişir mi?',
+                        reply: 'Sabahlayacağız mecbur İsmail Abi, ama Tutku Ofis malzemeleriyle sırtımız yere gelmez!',
+                        patienceBonus: 5,
+                        tipBonus: 8
+                    },
+                    {
+                        prompt: '💡 Vize haftası indirimli moral verelim!',
+                        reply: 'Süpersin abi ya, öğrenci dostu esnaf diye buna derim!',
+                        patienceBonus: 6,
+                        tipBonus: 7
+                    },
+                    {
+                        prompt: '🖨️ Tez veya çıktı lazım olursa buradayız.',
+                        reply: 'Aklımda abi, haftaya sunum dosyaları için yine sana uğrayacağım.',
+                        patienceBonus: 4,
+                        tipBonus: 6
+                    }
+                ]
+            },
+            {
+                type: 'Öğretmen',
+                names: ['Ayşe Öğretmen', 'Mehmet Hoca', 'Fatma Öğretmen', 'Mustafa Hoca'],
+                avatars: ['👩‍🏫', '👨‍🏫'],
+                patience: 35,
+                greetings: [
+                    'Hayırlı işler İsmail Bey, sınıf için şunlara ihtiyacım var:',
+                    'Merhaba İsmail, ders materyalleri için şunları alayım:',
+                    'Kolay gelsin İsmail Bey, listem biraz dolu:'
+                ],
+                chats: [
+                    {
+                        prompt: '💐 Hocam kolay gelsin, öğrenciler sizi çok seviyor.',
+                        reply: 'Çok teşekkür ederim İsmail Bey. Velilere de hep Tutku Ofis\'i tavsiye ediyorum, kaliteniz harika.',
+                        patienceBonus: 6,
+                        tipBonus: 12
+                    },
+                    {
+                        prompt: '🏫 Okulda yeni dönem etkinlikleri var mı?',
+                        reply: 'Evet, haftaya resim sergimiz var. Malzeme listesini doğrudan size yönlendireceğim.',
+                        patienceBonus: 5,
+                        tipBonus: 10
+                    },
+                    {
+                        prompt: '🫖 Bir çayımızı içseydiniz hocam?',
+                        reply: 'Sağ olun İsmail Bey, teneffüs bitmeden yetişmem lazım ama nazik düşünceniz yeter.',
+                        patienceBonus: 7,
+                        tipBonus: 9
+                    }
+                ]
+            },
+            {
+                type: 'Ofis Çalışanı',
+                names: ['Serkan Bey', 'Gamze Hanım', 'Tolga Bey', 'Ebru Hanım'],
+                avatars: ['👔', '👩‍💼', '👨‍💼'],
+                patience: 24,
+                greetings: [
+                    'İyi çalışmalar İsmail Bey, ofis için acil şunlar lazım:',
+                    'Merhaba, toplantı öncesi şunları hızlıca alabilir miyim?',
+                    'Kolay gelsin, şirket adına şunları rica edeceğim:'
+                ],
+                chats: [
+                    {
+                        prompt: '💼 Şirket işleri yoğun gidiyor anlaşılan?',
+                        reply: 'Sormayın İsmail Bey, tam kırtasiye bitti derken Tutku Ofis imdadımıza yetişti!',
+                        patienceBonus: 5,
+                        tipBonus: 15
+                    },
+                    {
+                        prompt: '📑 Kurumsal toplu alımlarda da yanınızdayız.',
+                        reply: 'Harika! Önümüzdeki ay ofisin tüm kağıt ve kalem tedariğini buradan yapalım.',
+                        patienceBonus: 6,
+                        tipBonus: 14
+                    },
+                    {
+                        prompt: '⚡ Hemen paketliyorum, toplantıya geç kalmazsınız.',
+                        reply: 'Hızınıza hayranım İsmail Bey, esnaflık budur işte!',
+                        patienceBonus: 5,
+                        tipBonus: 12
+                    }
+                ]
+            },
+            {
+                type: 'Öğrenci Velisi',
+                names: ['Hatice Teyze', 'Hasan Abi', 'Sevgi Hanım', 'Ömer Bey'],
+                avatars: ['🧕', '👨', '👩'],
+                patience: 34,
+                greetings: [
+                    'Selamünaleyküm İsmail, çocuğun okul listesinden şunlar eksik:',
+                    'Hayırlı işler oğlum, bize şunları bir paket yapıver:',
+                    'İsmail Bey kolay gelsin, şunların fiyatları ne kadar tutar?'
+                ],
+                chats: [
+                    {
+                        prompt: '🙏 Aleykümselam, hoş geldiniz! Evde herkes iyidir inşallah?',
+                        reply: 'Allah razı olsun İsmail oğlum, dükkanın yeni adı Tutku Ofis de çok yakışmış, bol kazançlar!',
+                        patienceBonus: 7,
+                        tipBonus: 10
+                    },
+                    {
+                        prompt: '🎒 En sağlam ürünleri seçiyorum, sene sonuna kadar gider.',
+                        reply: 'Sana güvenimiz tam İsmail, mahallede senden başka kırtasiyeye gitmeyiz.',
+                        patienceBonus: 6,
+                        tipBonus: 11
+                    },
+                    {
+                        prompt: '✨ Hesapta küçük bir güzellik yaparız merak etmeyin.',
+                        reply: 'Sağ olasın evladım, elin bol olsun bereketin artsın!',
+                        patienceBonus: 5,
+                        tipBonus: 8
+                    }
+                ]
+            }
+        ];
+
+        const RANDOM_EVENTS = [
+            {
+                id: 'normal',
+                name: 'Normal İş Günü',
+                banner: '',
+                priceMultiplier: 1,
+                tipMultiplier: 1,
+                preferredCategory: null
+            },
+            {
+                id: 'back_to_school',
+                name: 'Okullar Açılıyor! (2x Kazanç)',
+                banner: '🎒 OKULLAR AÇILIYOR! Müşteri akını var, tüm satışlar 2 KAT kazandırıyor!',
+                priceMultiplier: 2,
+                tipMultiplier: 1.5,
+                preferredCategory: null
+            },
+            {
+                id: 'exam_week',
+                name: 'Sınav Haftası! (Kalem & Silgi Patlaması)',
+                banner: '📝 SINAV HAFTASI! Öğrenciler kalem, silgi ve uç peşinde! Bahşişler %50 arttı!',
+                priceMultiplier: 1.25,
+                tipMultiplier: 1.5,
+                preferredCategory: 'kalem'
+            },
+            {
+                id: 'art_competition',
+                name: 'Resim Yarışması Günü!',
+                banner: '🎨 OKULLAR ARASI RESİM YARIŞMASI! Boya ve defter satışlarında ekstra kazanç!',
+                priceMultiplier: 1.35,
+                tipMultiplier: 1.3,
+                preferredCategory: 'sanat'
+            }
+        ];
+
+        /* ==========================================================================
+           3. OYUN DURUMU (STATE)
+           ========================================================================== */
+        let gameState = {
+            money: 250,
+            day: 1,
+            rating: 4.5,
+            isRunning: false,
+            isPaused: false,
+            dayElapsed: 0,
+            dayDuration: 75, // Saniye cinsinden 1 gün süresi
+            selectedCategory: 'all',
+            products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+            upgrades: JSON.parse(JSON.stringify(UPGRADES)),
+            currentCustomer: null,
+            basket: [], // { productId, count }
+            currentEvent: RANDOM_EVENTS[0],
+            stats: {
+                served: 0,
+                missed: 0,
+                revenue: 0,
+                tips: 0
+            },
+            photocopy: {
+                active: false,
+                clicks: 0,
+                target: 15
+            }
+        };
+
+        let gameLoopInterval = null;
+        let customerSpawnTimeout = null;
+
+        /* ==========================================================================
+           4. OYUN BAŞLATMA VE GÜN DÖNGÜSÜ
+           ========================================================================== */
+        function startGame() {
+            SoundEngine.init();
+            SoundEngine.playBell();
+            document.getElementById('welcome-modal').classList.add('hidden');
+            gameState.isRunning = true;
+            gameState.isPaused = false;
+            
+            renderCategories();
+            renderShelves();
+            updateHUD();
+            spawnCustomer();
+            startMainLoop();
+        }
+
+        function startMainLoop() {
+            if (gameLoopInterval) clearInterval(gameLoopInterval);
+            gameLoopInterval = setInterval(() => {
+                if (!gameState.isRunning || gameState.isPaused) return;
+
+                // Gün süresini ilerlet
+                gameState.dayElapsed += 0.2;
+                updateDayClock();
+
+                // Müşteri sabrını azalt
+                if (gameState.currentCustomer) {
+                    gameState.currentCustomer.currentPatience -= 0.2;
+                    updatePatienceUI();
+
+                    if (gameState.currentCustomer.currentPatience <= 0) {
+                        handleCustomerLeaveAngry();
+                    }
+                }
+
+                // Rastgele Fotokopi Acelesi tetikleme (%2 ihtimal her saniyede)
+                if (!gameState.photocopy.active && Math.random() < 0.008 && gameState.dayElapsed > 10 && gameState.dayElapsed < gameState.dayDuration - 12) {
+                    triggerPhotocopyAlert();
+                }
+
+                // Gün sonu kontrolü
+                if (gameState.dayElapsed >= gameState.dayDuration) {
+                    endDay();
+                }
+            }, 200);
+        }
+
+        function updateDayClock() {
+            const progress = Math.min(100, (gameState.dayElapsed / gameState.dayDuration) * 100);
+            document.getElementById('day-progress-bar').style.width = `${progress}%`;
+
+            // 08:00 ile 19:00 arası saat simülasyonu
+            const totalMinutes = Math.floor((gameState.dayElapsed / gameState.dayDuration) * 660); // 11 saat = 660 dk
+            const hour = 8 + Math.floor(totalMinutes / 60);
+            const minute = totalMinutes % 60;
+            const formattedTime = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+            document.getElementById('day-timer').textContent = formattedTime;
+        }
+
+        function endDay() {
+            gameState.isPaused = true;
+            clearTimeout(customerSpawnTimeout);
+            SoundEngine.playBell();
+
+            document.getElementById('report-day').textContent = gameState.day;
+            document.getElementById('report-served').textContent = gameState.stats.served;
+            document.getElementById('report-missed').textContent = gameState.stats.missed;
+            document.getElementById('report-revenue').textContent = gameState.stats.revenue;
+            document.getElementById('report-tips').textContent = gameState.stats.tips;
+            document.getElementById('report-total-money').textContent = gameState.money;
+
+            document.getElementById('day-end-modal').classList.remove('hidden');
+        }
+
+        function startNextDay() {
+            document.getElementById('day-end-modal').classList.add('hidden');
+            gameState.day += 1;
+            gameState.dayElapsed = 0;
+            gameState.currentCustomer = null;
+            gameState.basket = [];
+            gameState.photocopy.active = false;
+            document.getElementById('photocopy-trigger-btn').classList.add('hidden');
+
+            gameState.stats = { served: 0, missed: 0, revenue: 0, tips: 0 };
+
+            // Özel Gün Olayı Seçimi (2. günden itibaren %45 şansla özel olay)
+            if (gameState.day >= 2 && Math.random() < 0.45) {
+                const specialEvents = RANDOM_EVENTS.slice(1);
+                gameState.currentEvent = specialEvents[Math.floor(Math.random() * specialEvents.length)];
+            } else {
+                gameState.currentEvent = RANDOM_EVENTS[0];
+            }
+
+            updateEventUI();
+            renderBasket();
+            updateHUD();
+
+            gameState.isPaused = false;
+            SoundEngine.playBell();
+            spawnCustomer();
+        }
+
+        function updateEventUI() {
+            const badge = document.getElementById('event-badge');
+            const banner = document.getElementById('event-banner');
+            const bannerText = document.getElementById('event-banner-text');
+
+            if (gameState.currentEvent.id !== 'normal') {
+                badge.textContent = gameState.currentEvent.name;
+                badge.classList.remove('hidden');
+                bannerText.textContent = gameState.currentEvent.banner;
+                banner.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                banner.classList.add('hidden');
+            }
+        }
+
+        /* ==========================================================================
+           5. MÜŞTERİ OLUŞTURMA VE SİPARİŞ MANTIĞI
+           ========================================================================== */
+        function spawnCustomer() {
+            if (!gameState.isRunning || gameState.isPaused) return;
+
+            const unlockedProducts = gameState.products.filter(p => p.unlocked);
+            if (unlockedProducts.length === 0) return;
+
+            const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+            const name = profile.names[Math.floor(Math.random() * profile.names.length)];
+            const avatar = profile.avatars[Math.floor(Math.random() * profile.avatars.length)];
+            const greeting = profile.greetings[Math.floor(Math.random() * profile.greetings.length)];
+
+            // Sipariş kalemi sayısı (Gün ilerledikçe 1 ile 3 farklı ürün)
+            const maxTypes = Math.min(3, 1 + Math.floor(gameState.day / 2));
+            const numTypes = Math.floor(Math.random() * maxTypes) + 1;
+
+            const order = [];
+            const shuffled = [...unlockedProducts].sort(() => 0.5 - Math.random());
+
+            // Eğer özel etkinlik kategorisi varsa o ürünü önceliklendir
+            if (gameState.currentEvent.preferredCategory) {
+                shuffled.sort((a, b) => (a.category === gameState.currentEvent.preferredCategory ? -1 : 1));
+            }
+
+            for (let i = 0; i < numTypes && i < shuffled.length; i++) {
+                const prod = shuffled[i];
+                const qty = Math.floor(Math.random() * 2) + 1; // 1 veya 2 adet
+                order.push({
+                    productId: prod.id,
+                    name: prod.name,
+                    icon: prod.icon,
+                    count: qty
+                });
+            }
+
+            // Kahve köşesi geliştirmesi sabır süresini artırır
+            const coffeeLevel = gameState.upgrades.find(u => u.id === 'coffee_corner').level;
+            const totalPatience = profile.patience * (1 + coffeeLevel * 0.25);
+
+            gameState.currentCustomer = {
+                name,
+                type: profile.type,
+                avatar,
+                greeting,
+                order,
+                maxPatience: totalPatience,
+                currentPatience: totalPatience,
+                chatTurnsLeft: 2,
+                maxChatTurns: 2,
+                chatOptions: [...profile.chats],
+                usedChatIndices: [],
+                chatHistory: [],
+                chatTipBonus: 0
+            };
+
+            SoundEngine.playBell();
+            renderCustomer();
+        }
+
+        function renderCustomer() {
+            const area = document.getElementById('customer-area');
+            const patienceContainer = document.getElementById('patience-container');
+            const chatSection = document.getElementById('npc-chat-section');
+
+            if (!gameState.currentCustomer) {
+                patienceContainer.classList.add('hidden');
+                chatSection.classList.add('hidden');
+                area.innerHTML = `
+                    <div class="text-slate-400 flex flex-col items-center py-8">
+                        <span class="text-5xl mb-2 animate-bounce">🚪</span>
+                        <p class="font-bold text-slate-600">TUTKU OFİS'te yeni müşteri bekleniyor...</p>
+                        <p class="text-xs">Rafları kontrol edebilirsin İsmail!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const c = gameState.currentCustomer;
+            patienceContainer.classList.remove('hidden');
+            chatSection.classList.remove('hidden');
+            updatePatienceUI();
+            renderChatSection();
+
+            const orderBadges = c.order.map(item => `
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-sm">
+                    <span class="text-xl">${item.icon}</span>
+                    <div class="text-left">
+                        <div class="text-xs font-extrabold text-slate-800">${item.name}</div>
+                        <div class="text-xs font-bold text-amber-700">${item.count} Adet</div>
+                    </div>
+                </div>
+            `).join('');
+
+            area.innerHTML = `
+                <div class="customer-enter w-full flex flex-col items-center">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-amber-200 to-orange-200 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shadow border-2 border-white">
+                            ${c.avatar}
+                        </div>
+                        <div class="text-left">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800">
+                                ${c.type}
+                            </span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">${c.name}</h3>
+                        </div>
+                    </div>
+
+                    <!-- Konuşma Balonu -->
+                    <div class="bg-slate-100 border-2 border-slate-200 rounded-2xl p-2.5 sm:p-3 w-full relative shadow-inner">
+                        <p class="text-xs sm:text-sm font-semibold text-slate-700 mb-2">"${c.greeting}"</p>
+                        <div class="flex flex-wrap justify-center gap-2">
+                            ${orderBadges}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChatSection() {
+            const c = gameState.currentCustomer;
+            if (!c) return;
+
+            const badge = document.getElementById('chat-turns-badge');
+            const logEl = document.getElementById('chat-log');
+            const optionsEl = document.getElementById('chat-options');
+
+            badge.textContent = `Kalan Hak: ${c.chatTurnsLeft}/${c.maxChatTurns}`;
+            badge.className = c.chatTurnsLeft > 0
+                ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950'
+                : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-500';
+
+            // Sohbet Geçmişi
+            if (c.chatHistory.length > 0) {
+                logEl.classList.remove('hidden');
+                logEl.innerHTML = c.chatHistory.map(entry => `
+                    <div class="chat-bubble-anim border-b border-slate-100 last:border-b-0 pb-1 last:pb-0">
+                        <div class="text-amber-900 font-bold">🧑‍💼 İsmail: <span class="font-normal text-slate-700">${entry.ismail}</span></div>
+                        <div class="text-sky-900 font-bold">${c.avatar} ${c.name}: <span class="font-semibold text-slate-800">"${entry.customer}"</span></div>
+                    </div>
+                `).join('');
+                logEl.scrollTop = logEl.scrollHeight;
+            } else {
+                logEl.classList.add('hidden');
+                logEl.innerHTML = '';
+            }
+
+            // Sohbet Butonları
+            if (c.chatTurnsLeft <= 0) {
+                optionsEl.innerHTML = `
+                    <div class="col-span-full text-center text-[11px] font-bold text-slate-500 py-1 bg-white/70 rounded-lg border border-amber-200/60">
+                        ✅ Sohbet tamamlandı! Şimdi siparişi teslim edebilirsin.
+                    </div>
+                `;
+                return;
+            }
+
+            optionsEl.innerHTML = c.chatOptions.map((opt, idx) => {
+                const isUsed = c.usedChatIndices.includes(idx);
+                if (isUsed) return '';
+                return `
+                    <button onclick="handleCustomerChat(${idx})"
+                        class="text-left bg-white hover:bg-amber-100 active:scale-[0.98] border border-amber-300 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-800 transition shadow-sm flex items-center justify-between gap-1">
+                        <span class="truncate">${opt.prompt}</span>
+                        <span class="text-[10px] text-emerald-600 font-extrabold shrink-0">+Sabır</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function handleCustomerChat(optionIndex) {
+            const c = gameState.currentCustomer;
+            if (!c || c.chatTurnsLeft <= 0 || c.usedChatIndices.includes(optionIndex)) return;
+
+            const chosen = c.chatOptions[optionIndex];
+            if (!chosen) return;
+
+            SoundEngine.playPop();
+            c.usedChatIndices.push(optionIndex);
+            c.chatTurnsLeft -= 1;
+
+            // Sabır ve bahşiş bonusu uygula
+            c.currentPatience = Math.min(c.maxPatience, c.currentPatience + chosen.patienceBonus);
+            c.chatTipBonus += chosen.tipBonus;
+
+            c.chatHistory.push({
+                ismail: chosen.prompt.replace(/^[^\wğüşıöçĞÜŞİÖÇ]+/, ''),
+                customer: chosen.reply
+            });
+
+            updatePatienceUI();
+            renderChatSection();
+            showToast(`${c.name} sohbetten çok memnun kaldı! (+Sabır & +${chosen.tipBonus}₺ Bahşiş)`, '💬');
+        }
+
+        function updatePatienceUI() {
+            if (!gameState.currentCustomer) return;
+            const c = gameState.currentCustomer;
+            const pct = Math.max(0, (c.currentPatience / c.maxPatience) * 100);
+            const bar = document.getElementById('patience-bar');
+            const text = document.getElementById('patience-text');
+
+            bar.style.width = `${pct}%`;
+
+            if (pct > 55) {
+                bar.className = 'patience-fill h-full rounded-full bg-emerald-500';
+                text.className = 'text-emerald-600 font-bold';
+                text.textContent = 'Çok Memnun 😊';
+            } else if (pct > 25) {
+                bar.className = 'patience-fill h-full rounded-full bg-amber-500';
+                text.className = 'text-amber-600 font-bold';
+                text.textContent = 'Bekliyor 😐';
+            } else {
+                bar.className = 'patience-fill h-full rounded-full bg-rose-500';
+                text.className = 'text-rose-600 font-bold animate-pulse';
+                text.textContent = 'Acele Ediyor! 😠';
+            }
+        }
+
+        function handleCustomerLeaveAngry() {
+            SoundEngine.playError();
+            showToast(`${gameState.currentCustomer.name} çok beklediği için dükkandan ayrıldı!`, '😠');
+            
+            gameState.stats.missed += 1;
+            gameState.rating = Math.max(1.0, Number((gameState.rating - 0.2).toFixed(1)));
+            gameState.currentCustomer = null;
+            clearBasket(false);
+            renderCustomer();
+            updateHUD();
+
+            customerSpawnTimeout = setTimeout(spawnCustomer, 2000);
+        }
+
+        /* ==========================================================================
+           6. RAFLAR, SEPET VE TESLİMAT İŞLEMLERİ
+           ========================================================================== */
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = gameState.selectedCategory === cat.id;
+                return `
+                    <button onclick="selectCategory('${cat.id}')" 
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 ${
+                            isActive 
+                            ? 'bg-amber-800 text-white shadow' 
+                            : 'bg-amber-100/80 text-amber-900 hover:bg-amber-200'
+                        }">
+                        <span>${cat.icon}</span>
+                        <span>${cat.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            SoundEngine.playPop();
+            gameState.selectedCategory = catId;
+            renderCategories();
+            renderShelves();
+        }
+
+        function renderShelves() {
+            const container = document.getElementById('shelves-container');
+            const filtered = gameState.products.filter(p => 
+                gameState.selectedCategory === 'all' || p.category === gameState.selectedCategory
+            );
+
+            // Ürünleri 3'lü raflar halinde grupla
+            const rows = [];
+            for (let i = 0; i < filtered.length; i += 3) {
+                rows.push(filtered.slice(i, i + 3));
+            }
+
+            let hasLowStock = false;
+            gameState.products.forEach(p => {
+                if (p.unlocked && p.stock <= 2) hasLowStock = true;
+            });
+            const lowStockDot = document.getElementById('low-stock-dot');
+            if (hasLowStock) lowStockDot.classList.remove('hidden');
+            else lowStockDot.classList.add('hidden');
+
+            container.innerHTML = rows.map(row => `
+                <div class="shelf-row p-3 grid grid-cols-3 gap-2.5">
+                    ${row.map(prod => {
+                        if (!prod.unlocked) {
+                            return `
+                                <button onclick="openWholesaleModal()" class="bg-slate-200/80 border-2 border-dashed border-slate-400 rounded-xl p-2.5 flex flex-col items-center justify-center text-center opacity-75 hover:opacity-100 transition">
+                                    <span class="text-2xl mb-1">🔒</span>
+                                    <span class="text-xs font-bold text-slate-700 leading-tight">${prod.name}</span>
+                                    <span class="text-[10px] font-extrabold text-sky-700 mt-1 bg-sky-100 px-2 py-0.5 rounded-full">Toptancıdan Aç</span>
+                                </button>
+                            `;
+                        }
+
+                        // Sepette bu üründen kaç tane var?
+                        const inBasket = gameState.basket.find(b => b.productId === prod.id);
+                        const basketCount = inBasket ? inBasket.count : 0;
+                        const availableStock = prod.stock - basketCount;
+                        const outOfStock = availableStock <= 0;
+                        const effectivePrice = Math.round(prod.price * gameState.currentEvent.priceMultiplier);
+
+                        return `
+                            <button onclick="addToBasket('${prod.id}', event)" ${outOfStock ? 'disabled' : ''} 
+                                class="product-card relative bg-white rounded-xl p-2.5 border-2 ${outOfStock ? 'border-rose-300 opacity-60 cursor-not-allowed' : 'border-amber-200 hover:border-amber-500 shadow-sm'} flex flex-col items-center text-center">
+                                
+                                <!-- Stok Rozeti -->
+                                <span class="absolute top-1.5 right-1.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${
+                                    availableStock === 0 ? 'bg-rose-500 text-white' : 
+                                    availableStock <= 3 ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'
+                                }">
+                                    Stok: ${availableStock}
+                                </span>
+
+                                <span class="text-3xl sm:text-4xl my-1">${prod.icon}</span>
+                                <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-tight line-clamp-1">${prod.name}</span>
+                                <span class="text-xs font-bold text-emerald-600 mt-0.5">${effectivePrice} ₺</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `).join('');
+        }
+
+        function addToBasket(productId, event) {
+            if (!gameState.currentCustomer) {
+                showToast('Şu an tezgahta müşteri yok İsmail!', '🧑‍💼');
+                SoundEngine.playError();
+                return;
+            }
+
+            const prod = gameState.products.find(p => p.id === productId);
+            if (!prod || !prod.unlocked) return;
+
+            const existing = gameState.basket.find(b => b.productId === productId);
+            const currentCount = existing ? existing.count : 0;
+
+            if (currentCount >= prod.stock) {
+                showToast(`${prod.name} stoğu tükendi! Toptancıdan sipariş ver.`, '📦');
+                SoundEngine.playError();
+                return;
+            }
+
+            if (existing) {
+                existing.count += 1;
+            } else {
+                gameState.basket.push({ productId: prod.id, count: 1 });
+            }
+
+            SoundEngine.playPop();
+            if (event) {
+                spawnFloatingText(event.clientX, event.clientY, `+1 ${prod.icon}`, '#059669');
+            }
+
+            renderShelves();
+            renderBasket();
+        }
+
+        function removeFromBasket(productId) {
+            const idx = gameState.basket.findIndex(b => b.productId === productId);
+            if (idx > -1) {
+                if (gameState.basket[idx].count > 1) {
+                    gameState.basket[idx].count -= 1;
+                } else {
+                    gameState.basket.splice(idx, 1);
+                }
+                SoundEngine.playPop();
+                renderShelves();
+                renderBasket();
+            }
+        }
+
+        function clearBasket(playSound = true) {
+            gameState.basket = [];
+            if (playSound) SoundEngine.playPop();
+            renderShelves();
+            renderBasket();
+        }
+
+        function renderBasket() {
+            const container = document.getElementById('basket-items');
+            const totalEl = document.getElementById('basket-total');
+
+            if (gameState.basket.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-xs sm:text-sm italic">Müşterinin istediği ürünleri raflardan seçin...</p>`;
+                totalEl.textContent = '0';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = gameState.basket.map(item => {
+                const prod = gameState.products.find(p => p.id === item.productId);
+                const unitPrice = Math.round(prod.price * gameState.currentEvent.priceMultiplier);
+                total += unitPrice * item.count;
+
+                return `
+                    <button onclick="removeFromBasket('${prod.id}')" title="Çıkarmak için tıkla"
+                        class="bg-slate-800 hover:bg-rose-900/60 border border-slate-600 rounded-xl px-2.5 py-1.5 flex items-center gap-2 transition group">
+                        <span class="text-lg">${prod.icon}</span>
+                        <div class="text-left">
+                            <div class="text-xs font-bold text-white leading-none">${prod.name}</div>
+                            <div class="text-[11px] text-amber-300 font-bold mt-0.5">${item.count} Adet (${unitPrice * item.count}₺)</div>
+                        </div>
+                        <span class="text-xs text-rose-400 opacity-70 group-hover:opacity-100 font-bold ml-1">✕</span>
+                    </button>
+                `;
+            }).join('');
+
+            totalEl.textContent = total;
+        }
+
+        function deliverOrder() {
+            if (!gameState.currentCustomer) {
+                showToast('Teslim edilecek bir müşteri yok!', 'ℹ️');
+                return;
+            }
+
+            if (gameState.basket.length === 0) {
+                showToast('Tezgah boş! Önce raflardan ürün seçmelisin.', '⚠️');
+                SoundEngine.playError();
+                return;
+            }
+
+            const targetOrder = gameState.currentCustomer.order;
+            
+            // Sipariş doğrulama
+            let isMatch = targetOrder.length === gameState.basket.length;
+            if (isMatch) {
+                for (const req of targetOrder) {
+                    const found = gameState.basket.find(b => b.productId === req.productId && b.count === req.count);
+                    if (!found) {
+                        isMatch = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!isMatch) {
+                // Yanlış sipariş cezası
+                SoundEngine.playError();
+                gameState.currentCustomer.currentPatience -= 6;
+                updatePatienceUI();
+                showToast('Müşteri: "İsmail Abi istediklerim tam olarak bunlar değil!"', '❌');
+                return;
+            }
+
+            // DOĞRU SİPARİŞ TESLİMİ!
+            let baseRevenue = 0;
+            gameState.basket.forEach(item => {
+                const prod = gameState.products.find(p => p.id === item.productId);
+                prod.stock -= item.count; // Stoktan düş
+                const unitPrice = Math.round(prod.price * gameState.currentEvent.priceMultiplier);
+                baseRevenue += unitPrice * item.count;
+            });
+
+            // Barkod okuyucu bonusu
+            const scannerLevel = gameState.upgrades.find(u => u.id === 'barcode_scanner').level;
+            const scannerBonus = scannerLevel * 10;
+
+            // Hız ve tabela bazlı bahşiş hesaplama
+            const patienceRatio = gameState.currentCustomer.currentPatience / gameState.currentCustomer.maxPatience;
+            const signLevel = gameState.upgrades.find(u => u.id === 'neon_sign').level;
+            const tipMultiplier = (1 + signLevel * 0.3) * gameState.currentEvent.tipMultiplier;
+            const chatTip = gameState.currentCustomer.chatTipBonus || 0;
+            const tip = Math.round((baseRevenue * 0.25 * patienceRatio + 5) * tipMultiplier) + scannerBonus + chatTip;
+
+            const totalEarned = baseRevenue + tip;
+            gameState.money += totalEarned;
+            gameState.stats.served += 1;
+            gameState.stats.revenue += baseRevenue;
+            gameState.stats.tips += tip;
+            gameState.rating = Math.min(5.0, Number((gameState.rating + 0.1).toFixed(1)));
+
+            SoundEngine.playCash();
+            
+            const deliverBtn = document.getElementById('deliver-btn');
+            const rect = deliverBtn.getBoundingClientRect();
+            spawnFloatingText(rect.left + rect.width / 2, rect.top, `+${totalEarned} ₺ (Bahşiş: +${tip}₺)`, '#10b981');
+
+            showToast(`Harika! ${gameState.currentCustomer.name} çok memnun kaldı (+${totalEarned} ₺)`, '💰');
+
+            gameState.currentCustomer = null;
+            gameState.basket = [];
+            renderCustomer();
+            renderBasket();
+            renderShelves();
+            updateHUD();
+
+            customerSpawnTimeout = setTimeout(spawnCustomer, 1600);
+        }
+
+        /* ==========================================================================
+           7. TOPTANCI & DÜKKAN GELİŞTİRME SİSTEMİ
+           ========================================================================== */
+        let currentWholesaleTab = 'stock';
+
+        function openWholesaleModal() {
+            gameState.isPaused = true;
+            SoundEngine.playPop();
+            document.getElementById('wholesale-modal').classList.remove('hidden');
+            switchWholesaleTab('stock');
+        }
+
+        function openWholesaleFromReport() {
+            document.getElementById('day-end-modal').classList.add('hidden');
+            openWholesaleModal();
+        }
+
+        function closeWholesaleModal() {
+            document.getElementById('wholesale-modal').classList.add('hidden');
+            SoundEngine.playPop();
+            renderShelves();
+            updateHUD();
+
+            // Eğer gün sonu raporundan gelindiyse yeni güne başlat
+            if (gameState.dayElapsed >= gameState.dayDuration) {
+                startNextDay();
+            } else {
+                gameState.isPaused = false;
+            }
+        }
+
+        function switchWholesaleTab(tab) {
+            currentWholesaleTab = tab;
+            const stockBtn = document.getElementById('tab-stock-btn');
+            const upgradeBtn = document.getElementById('tab-upgrade-btn');
+
+            if (tab === 'stock') {
+                stockBtn.className = 'px-4 py-2.5 font-bold text-sm rounded-t-xl bg-white text-sky-700 border-t-2 border-x-2 border-slate-200 -mb-px';
+                upgradeBtn.className = 'px-4 py-2.5 font-bold text-sm rounded-t-xl text-slate-500 hover:text-slate-800';
+            } else {
+                upgradeBtn.className = 'px-4 py-2.5 font-bold text-sm rounded-t-xl bg-white text-sky-700 border-t-2 border-x-2 border-slate-200 -mb-px';
+                stockBtn.className = 'px-4 py-2.5 font-bold text-sm rounded-t-xl text-slate-500 hover:text-slate-800';
+            }
+
+            renderWholesaleContent();
+        }
+
+        function renderWholesaleContent() {
+            document.getElementById('modal-money').textContent = gameState.money;
+            const content = document.getElementById('wholesale-content');
+
+            // Tüm stokları doldurma maliyetini hesapla
+            let totalRestockCost = 0;
+            gameState.products.forEach(p => {
+                if (p.unlocked && p.stock < p.maxStock) {
+                    totalRestockCost += (p.maxStock - p.stock) * p.cost;
+                }
+            });
+            document.getElementById('restock-all-cost').textContent = totalRestockCost;
+
+            if (currentWholesaleTab === 'stock') {
+                content.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        ${gameState.products.map(prod => {
+                            if (!prod.unlocked) {
+                                const canAfford = gameState.money >= prod.unlockCost;
+                                return `
+                                    <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-3.5 flex flex-col justify-between">
+                                        <div class="flex items-center gap-3 mb-2">
+                                            <span class="text-3xl grayscale">${prod.icon}</span>
+                                            <div>
+                                                <h4 class="font-extrabold text-slate-800 text-sm">${prod.name}</h4>
+                                                <span class="text-xs text-slate-500">Satış Fiyatı: <strong>${prod.price} ₺</strong></span>
+                                            </div>
+                                        </div>
+                                        <button onclick="unlockProduct('${prod.id}')" ${!canAfford ? 'disabled' : ''}
+                                            class="btn-3d w-full py-2 rounded-xl font-bold text-xs ${
+                                                canAfford ? 'bg-sky-500 hover:bg-sky-400 text-white' : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                                            }">
+                                            🔓 Rafı Aç (${prod.unlockCost} ₺)
+                                        </button>
+                                    </div>
+                                `;
+                            }
+
+                            const packQty = 5;
+                            const spaceLeft = prod.maxStock - prod.stock;
+                            const buyQty = Math.min(packQty, spaceLeft);
+                            const packCost = buyQty * prod.cost;
+                            const isFull = spaceLeft === 0;
+                            const canAfford = gameState.money >= packCost && !isFull;
+
+                            return `
+                                <div class="bg-white border-2 border-slate-200 rounded-2xl p-3.5 flex flex-col justify-between shadow-sm">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="text-3xl">${prod.icon}</span>
+                                            <div>
+                                                <h4 class="font-extrabold text-slate-800 text-sm">${prod.name}</h4>
+                                                <span class="text-[11px] text-slate-500">Geliş: ${prod.cost}₺ • Satış: ${prod.price}₺</span>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-extrabold px-2 py-1 rounded-lg ${prod.stock <= 2 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                                            ${prod.stock}/${prod.maxStock}
+                                        </span>
+                                    </div>
+
+                                    <button onclick="buyStock('${prod.id}', ${buyQty})" ${!canAfford ? 'disabled' : ''}
+                                        class="btn-3d w-full py-2 rounded-xl font-bold text-xs ${
+                                            isFull ? 'bg-emerald-100 text-emerald-700 cursor-default shadow-none' :
+                                            canAfford ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                        }">
+                                        ${isFull ? '✅ Stok Tam Dolu' : `📦 +${buyQty} Adet Al (${packCost} ₺)`}
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${gameState.upgrades.map(upg => {
+                            const isMax = upg.level >= upg.maxLevel;
+                            const currentCost = Math.round(upg.cost * Math.pow(1.5, upg.level));
+                            const canAfford = gameState.money >= currentCost && !isMax;
+
+                            return `
+                                <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+                                    <div class="flex items-start gap-3 mb-3">
+                                        <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-2xl shadow-sm border border-amber-200 shrink-0">
+                                            ${upg.icon}
+                                        </div>
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">${upg.name}</h4>
+                                            </div>
+                                            <p class="text-xs text-slate-600 mt-0.5">${upg.desc}</p>
+                                            <div class="mt-2 flex gap-1">
+                                                ${Array.from({length: upg.maxLevel}).map((_, idx) => `
+                                                    <span class="h-2 w-6 rounded-full ${idx < upg.level ? 'bg-amber-500' : 'bg-slate-300'}"></span>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button onclick="buyUpgrade('${upg.id}')" ${!canAfford ? 'disabled' : ''}
+                                        class="btn-3d w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm ${
+                                            isMax ? 'bg-amber-200 text-amber-900 cursor-default shadow-none' :
+                                            canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                        }">
+                                        ${isMax ? '⭐ Maksimum Seviye' : `⬆️ Geliştir (${currentCost} ₺)`}
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function unlockProduct(productId) {
+            const prod = gameState.products.find(p => p.id === productId);
+            if (!prod || prod.unlocked || gameState.money < prod.unlockCost) return;
+
+            gameState.money -= prod.unlockCost;
+            prod.unlocked = true;
+            prod.stock = 8; // Başlangıç stoğu hediye
+
+            SoundEngine.playCash();
+            showToast(`${prod.name} rafı açıldı ve 8 adet stok eklendi!`, '🎉');
+            renderWholesaleContent();
+            updateHUD();
+        }
+
+        function buyStock(productId, qty) {
+            const prod = gameState.products.find(p => p.id === productId);
+            if (!prod || !prod.unlocked) return;
+
+            const cost = qty * prod.cost;
+            if (gameState.money < cost || qty <= 0) return;
+
+            gameState.money -= cost;
+            prod.stock = Math.min(prod.maxStock, prod.stock + qty);
+
+            SoundEngine.playCash();
+            renderWholesaleContent();
+            updateHUD();
+        }
+
+        function restockAll() {
+            let totalCost = 0;
+            gameState.products.forEach(p => {
+                if (p.unlocked && p.stock < p.maxStock) {
+                    totalCost += (p.maxStock - p.stock) * p.cost;
+                }
+            });
+
+            if (totalCost === 0) {
+                showToast('Tüm rafların stoğu zaten dolu!', '✅');
+                return;
+            }
+
+            if (gameState.money < totalCost) {
+                showToast('Tüm stokları doldurmak için kasada yeterli para yok!', '💸');
+                SoundEngine.playError();
+                return;
+            }
+
+            gameState.money -= totalCost;
+            gameState.products.forEach(p => {
+                if (p.unlocked) p.stock = p.maxStock;
+            });
+
+            SoundEngine.playCash();
+            showToast(`Tüm stoklar fulllendi! (-${totalCost} ₺)`, '🚚');
+            renderWholesaleContent();
+            updateHUD();
+        }
+
+        function buyUpgrade(upgradeId) {
+            const upg = gameState.upgrades.find(u => u.id === upgradeId);
+            if (!upg || upg.level >= upg.maxLevel) return;
+
+            const cost = Math.round(upg.cost * Math.pow(1.5, upg.level));
+            if (gameState.money < cost) return;
+
+            gameState.money -= cost;
+            upg.level += 1;
+
+            if (upgradeId === 'big_warehouse') {
+                gameState.products.forEach(p => p.maxStock += 10);
+            }
+
+            SoundEngine.playCash();
+            showToast(`${upg.name} geliştirildi!`, '✨');
+            renderWholesaleContent();
+            updateHUD();
+        }
+
+        /* ==========================================================================
+           8. FOTOKOPİ MİNİ OYUNU (ACİL ÇIKTI GÖREVİ)
+           ========================================================================== */
+        function triggerPhotocopyAlert() {
+            gameState.photocopy.active = true;
+            gameState.photocopy.clicks = 0;
+            document.getElementById('photocopy-trigger-btn').classList.remove('hidden');
+            SoundEngine.playBell();
+            showToast('Acil fotokopi müşterisi geldi! Butona tıkla!', '🖨️');
+        }
+
+        function openPhotocopyModal() {
+            gameState.isPaused = true;
+            document.getElementById('photocopy-progress').style.width = '0%';
+            document.getElementById('photocopy-count').textContent = '0';
+            document.getElementById('photocopy-modal').classList.remove('hidden');
+        }
+
+        function clickPhotocopy() {
+            SoundEngine.playPrint();
+            gameState.photocopy.clicks += 1;
+
+            const printerIcon = document.getElementById('printer-icon');
+            printerIcon.classList.add('printer-shake');
+            setTimeout(() => printerIcon.classList.remove('printer-shake'), 150);
+
+            const pct = Math.min(100, (gameState.photocopy.clicks / gameState.photocopy.target) * 100);
+            document.getElementById('photocopy-progress').style.width = `${pct}%`;
+            document.getElementById('photocopy-count').textContent = gameState.photocopy.clicks;
+
+            if (gameState.photocopy.clicks >= gameState.photocopy.target) {
+                // Görev Tamamlandı
+                document.getElementById('photocopy-modal').classList.add('hidden');
+                document.getElementById('photocopy-trigger-btn').classList.add('hidden');
+                gameState.photocopy.active = false;
+                gameState.isPaused = false;
+
+                const reward = 75;
+                gameState.money += reward;
+                gameState.stats.revenue += reward;
+                SoundEngine.playCash();
+                showToast(`Çıktılar yetişti! +${reward} ₺ kazandın İsmail!`, '🖨️');
+                updateHUD();
+            }
+        }
+
+        /* ==========================================================================
+           9. YARDIMCI ARAYÜZ FONKSİYONLARI
+           ========================================================================== */
+        function updateHUD() {
+            document.getElementById('day-number').textContent = gameState.day;
+            document.getElementById('money-display').textContent = gameState.money;
+            document.getElementById('rating-display').textContent = gameState.rating.toFixed(1);
+
+            // Dükkan unvanı güncelleme
+            const levelName = document.getElementById('shop-level-name');
+            if (gameState.money >= 1500) levelName.textContent = 'TUTKU OFİS Süper AVM';
+            else if (gameState.money >= 750) levelName.textContent = 'TUTKU OFİS Merkez & Kitabevi';
+            else if (gameState.money >= 400) levelName.textContent = 'TUTKU OFİS Cadde Şubesi';
+            else levelName.textContent = 'TUTKU OFİS Mahalle Şubesi';
+        }
+
+        let toastTimeout = null;
+        function showToast(message, icon = 'ℹ️') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+
+            box.classList.remove('opacity-0', 'translate-y-4');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        function spawnFloatingText(x, y, text, color) {
+            const el = document.createElement('div');
+            el.className = 'floating-text text-base sm:text-lg';
+            el.style.left = `${x - 20}px`;
+            el.style.top = `${y - 20}px`;
+            el.style.color = color;
+            el.textContent = text;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1100);
+        }
+    </script>
+</body>
+</html>
