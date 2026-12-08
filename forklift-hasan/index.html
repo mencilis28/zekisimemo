@@ -1,1 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Forklift Operatörü Hasan</title>
+<meta name="claude:search" content="Tarayıcıda çalışan 3D forklift simülasyonu. Hasan olarak paletleri etiketlerine uygun raflara (A1, A2, B1, B2, C1, C2, D1, D2, E1, E2) yerleştirir, depo çalışanlarıyla sohbet edersin. FPS ve TPS kamera, puan ve zamanlayıcı var. Warehouse forklift driving game benzeri.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:rgba(14,19,28,.8);--ac:#ffc400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#fff;font-family:system-ui,Segoe UI,Roboto,sans-serif}
+canvas{display:block}
+.p{position:fixed;background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;pointer-events:none;border:1px solid rgba(255,255,255,.12)}
+#task{top:12px;left:12px;min-width:210px}#task b{color:var(--ac);font-size:17px;display:block;margin:3px 0}
+#stats{top:12px;right:12px;text-align:right;line-height:1.5}#stats big{font-size:20px;font-weight:700}
+#help{bottom:12px;left:12px;font-size:12px;opacity:.85;line-height:1.6}
+#prompt{bottom:150px;left:50%;transform:translateX(-50%);background:var(--ac);color:#111;font-weight:700;display:none}
+#toast{top:80px;left:50%;transform:translateX(-50%);font-weight:700;font-size:16px;opacity:0;transition:opacity .3s}
+#dlg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(720px,94vw);background:rgba(14,19,28,.94);border:2px solid var(--ac);border-radius:14px;padding:14px 18px;display:none}
+#dnm{color:var(--ac);font-weight:700}#dnm small{color:#aab;font-weight:400}#dtx{margin:8px 0 12px;font-size:17px;line-height:1.4}
+#dch button{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 12px;background:#26334a;color:#fff;border:1px solid #3d4d6b;border-radius:8px;font-size:15px;cursor:pointer}
+#dch button:hover{background:#34476a}
+.ov{position:fixed;inset:0;background:rgba(8,12,20,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.ov h1{color:var(--ac);margin:0 0 8px;font-size:clamp(26px,5vw,44px)}.ov p{max-width:560px;line-height:1.6;opacity:.92}
+.ov button{background:var(--ac);color:#111;border:0;border-radius:10px;padding:12px 30px;font-size:18px;font-weight:700;cursor:pointer;margin-top:14px}
+kbd{background:#333;border-radius:4px;padding:1px 6px;border:1px solid #555}
+</style></head><body>
+<div id="task" class="p">GÖREV<b id="tk">-</b><span id="ts"></span></div>
+<div id="stats" class="p"><big id="sc">0 ₺</big><br>⏱ <span id="tm">5:00</span> · ✅ <span id="dv">0</span><br><span id="sp"></span></div>
+<div id="help" class="p"><kbd>W A S D</kbd>/oklar sür · <kbd>R</kbd>/<kbd>F</kbd> çatal yukarı/aşağı<br><kbd>E</kbd> konuş · <kbd>C</kbd> kamera (FPS/TPS) · <kbd>Boşluk</kbd> fren</div>
+<div id="prompt" class="p"></div><div id="toast" class="p"></div>
+<div id="dlg"><div id="dnm"></div><div id="dtx"></div><div id="dch"></div></div>
+<div id="start" class="ov"><h1>📦 Forklift Operatörü: Hasan</h1>
+<p>Hasan olarak paletleri çatalla kaldır, üzerindeki koda (A1, A2, B1, B2, C1, C2, D1, D2, E1, E2) uyan rafa dikkatlice yerleştir. Doğru teslimat 100 ₺, hızlı ve hassas teslimata ek prim var. Çalışanlara yaklaşıp <kbd>E</kbd> ile sohbet edebilirsin. Vardiya süresi 5 dakika.</p>
+<p><kbd>W A S D</kbd> sür · <kbd>R</kbd>/<kbd>F</kbd> çatal · <kbd>E</kbd> konuş · <kbd>C</kbd> kamera · <kbd>Boşluk</kbd> fren</p>
+<button id="go">Vardiyaya Başla</button></div>
+<div id="end" class="ov" style="display:none"><h1>Vardiya Bitti!</h1><p id="er"></p><button onclick="location.reload()">Yeni Vardiya</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=Math.random,PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fb0c0);scene.fog=new THREE.Fog(0x9fb0c0,28,85);
+const cam=new THREE.PerspectiveCamera(65,1,.1,150),ren=new THREE.WebGLRenderer({antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;document.body.prepend(ren.domElement);
+function rs(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+scene.add(new THREE.HemisphereLight(0xffffff,0x555566,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(15,40,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sc=sun.shadow.camera;sc.left=sc.bottom=-42;sc.right=sc.top=42;sc.near=1;sc.far=100;scene.add(sun);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:.1},o));
+function box(w,h,d,c,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:M(c));m.position.set(x,y,z);(p||scene).add(m);return m}
+function tex(t,bg,fg,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}g.fillStyle=fg;g.font='bold '+(h*.62|0)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+3);return new THREE.CanvasTexture(c)}
+function plane(t,bg,fg,w,h,tw,th){return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex(t,bg,fg,tw,th),transparent:!bg}))}
+const shade=o=>o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
+/* ---- Depo ---- */
+const fc=document.createElement('canvas');fc.width=fc.height=128;let g=fc.getContext('2d');g.fillStyle='#8a8f96';g.fillRect(0,0,128,128);g.strokeStyle='#767b82';g.lineWidth=3;g.strokeRect(0,0,128,128);
+const ft=new THREE.CanvasTexture(fc);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(15,15);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({map:ft,roughness:.9}));floor.rotation.x=-PI/2;floor.receiveShadow=true;scene.add(floor);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:0x3a3f48,side:THREE.DoubleSide}));ceil.rotation.x=PI/2;ceil.position.y=10;scene.add(ceil);
+[[0,-30.5,60,1],[0,30.5,60,1],[-30.5,0,1,60],[30.5,0,1,60]].forEach(([x,z,w,d])=>{box(w,10,d,0xc9cdd3,x,5,z);box(w+.1,1.2,d+.1,0x556070,x,.6,z)});
+const lm=new THREE.MeshBasicMaterial({color:0xffffee});
+for(let i=-1;i<=1;i++){box(60,.4,.4,0x555b66,0,9.7,i*18);for(let j=-1;j<=1;j++)box(5,.1,1.2,lm,j*18,9.9,i*18)}
+const strip=(x,z,w,d,c)=>box(w,.02,d,M(c,{roughness:1}),x,.012,z);
+strip(0,8,24,.25,0xffd400);strip(0,22,24,.25,0xffd400);strip(-12,15,.25,14,0xffd400);strip(12,15,.25,14,0xffd400);
+[-1,1].forEach(s=>{for(let z=-24;z<28;z+=4)strip(s*20,z,.2,2,0xffffff)});
+const zl=plane('PALET ALMA ALANI',null,'#ffd400',8,1,1024,128);zl.rotation.x=-PI/2;zl.position.set(0,.03,23.4);scene.add(zl);
+const boxes=[[-28.5,28.5,-31,-26.5,1],[-29.8,-27.9,-21,21],[27.9,29.8,-21,21]].map(a=>({a:a.slice(0,4),rack:!!a[4]})),circles=[];
+const bays=[],codes=['A1','A2','B1','B2','C1','C2','D1','D2','E1','E2'],pal=[0xd8a05a,0x6aa0d8,0x7cc08a,0xc87a7a,0xe0c060];
+codes.forEach((code,i)=>{const x=(i-4.5)*5.6,z=-27.2,mat=M(0xff7a1a,{emissive:0x000000});
+ [.6,-.6].forEach(o=>{box(5.4,.12,.14,mat,x,1.5,z+o);box(5.4,.14,.14,0xff7a1a,x,3.4,z+o)});
+ box(1.2,.8,1.1,pal[i%5],x+(R()-.5)*3,3.87,z);box(1,.7,1,pal[(i+2)%5],x+(R()-.5)*4,.35,z-.1);
+ const sg=plane(code,'#1a3d8f','#fff',1.9,.95,256,128);sg.position.set(x,4.8,z+.75);scene.add(sg);
+ bays.push({code,x,z,mat,done:false})});
+for(let i=-5;i<=5;i++)[.6,-.6].forEach(o=>{box(.2,7,.2,0x1f4fa8,i*5.6,3.5,-27.2+o);circles.push([i*5.6,-27.2+o,.22])});
+box(57,.3,1.5,0x1f4fa8,0,6.8,-27.2);
+[-1,1].forEach(s=>{[.6,2,3.4].forEach(y=>{box(1.8,.1,40,0x3a6ea5,s*28.9,y,0);for(let i=0;i<9;i++){const h=.5+R()*.7;box(1.2,h,1.1+R()*.5,pal[i%5],s*28.9,y+.05+h/2,-18+i*4.5)}});
+ for(let z=-20;z<=20;z+=8)box(.15,4.5,.15,0x1f4fa8,s*28.9,2.25,z)});
+[[-16,-10],[16,-10],[-16,2],[16,2]].forEach(([x,z])=>{box(.8,10,.8,0xb0b5bc,x,5,z);box(.84,1.2,.84,0xffcc00,x,.6,z);circles.push([x,z,.55])});
+box(2,.8,1,0x8a5a2b,24,.4,12);box(.25,.25,.25,0xffffff,23.6,.93,12);box(.25,.25,.25,0xffffff,24.4,.93,12);circles.push([24,12,1.2]);
+const tsg=plane('ÇAY OCAĞI','#7a2e1d','#fff',2.4,.7,512,150);tsg.position.set(29.9,3,12);tsg.rotation.y=-PI/2;scene.add(tsg);
+/* ---- Forklift ---- */
+const F={x:0,z:15,h:PI,v:0,fy:0,carry:null,cd:0},fl=new THREE.Group(),car=new THREE.Group(),wh=[],driver=new THREE.Group();scene.add(fl);fl.add(car);
+box(1.3,.7,2,0xffc400,0,.65,0,fl);box(1.3,.9,.5,0x333a44,0,.85,-1.05,fl);box(.6,.12,.5,0x222,0,1.05,-.4,fl);box(.6,.55,.1,0x222,0,1.35,-.7,fl);
+[[-.6,.55],[.6,.55],[-.6,-.7],[.6,-.7]].forEach(([x,z])=>box(.08,1.2,.08,0x333,x,1.7,z,fl));box(1.4,.08,1.4,0x333,0,2.3,-.05,fl);
+const sw=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.04,14),M(0x111));sw.position.set(0,1.45,.3);sw.rotation.x=1;fl.add(sw);
+[[-.7,.6],[.7,.6],[-.7,-.7],[.7,-.7]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.3,16).rotateZ(PI/2),M(0x151515));w.position.set(x,.35,z);fl.add(w);wh.push(w)});
+[-.45,.45].forEach(x=>{box(.12,3.4,.14,0x444b55,x,1.7,1.15,fl);box(.1,.1,.1,0xffffcc,x*1.1,.8,1.02,fl)});box(1.1,.1,.1,0x444b55,0,3.4,1.15,fl);
+box(1.1,.9,.08,0x555c66,0,.42,1.0,car);[-.35,.35].forEach(x=>box(.14,.06,1.4,0x777,x,-.03,1.6,car));
+box(.5,.6,.3,0x2a5db0,0,1.55,-.4,driver);const hd=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),M(0xe0b090));hd.position.set(0,1.98,-.4);driver.add(hd);
+const ht=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8,0,PI*2,0,PI/2),M(0xffd400));ht.position.set(0,2.02,-.4);driver.add(ht);fl.add(driver);shade(fl);
+/* ---- Paletler ---- */
+const pallets=[],pc={A:0xc98f4f,B:0x4f8fc9,C:0x5aa86b,D:0xb06ac0,E:0xd05a5a},slots=[[-8,12],[0,12],[8,12],[-8,18],[0,18],[8,18]];
+function mkPallet(code,x,z){const gr=new THREE.Group();[-.5,0,.5].forEach(o=>box(1.2,.11,.2,0x9a6b3a,0,.055,o,gr));box(1.2,.04,1.2,0x8a5d30,0,.13,0,gr);box(1.05,.95,1.05,pc[code[0]],0,.625,0,gr);
+ [0,PI/2,PI,-PI/2].forEach(r=>{const p=plane(code,'#fff','#111',.7,.4,256,144);p.position.y=.65;p.rotation.y=r;p.translateZ(.53);gr.add(p)});
+ scene.add(gr);shade(gr);const p={g:gr,code,x,z,y:0,done:false};gr.position.set(x,0,z);pallets.push(p);return p}
+function spawn(){const fr=bays.filter(b=>!b.done&&!pallets.some(p=>p.code===b.code));const sl=slots.filter(s=>!pallets.some(p=>!p.done&&Math.hypot(p.x-s[0],p.z-s[1])<2.5));
+ if(!fr.length||!sl.length)return false;const b=fr[R()*fr.length|0],s=sl[R()*sl.length|0];mkPallet(b.code,s[0],s[1]);return true}
+const act=()=>pallets.filter(p=>!p.done).length;
+function fill(){while(act()<5&&spawn());}
+/* ---- Çalışanlar ---- */
+function worker(vest,hat,name){const gr=new THREE.Group(),legs=[],arms=[];
+ [-1,1].forEach(s=>{let p=new THREE.Group();p.position.set(s*.12,.8,0);box(.2,.8,.24,0x2b3a55,0,-.4,0,p);gr.add(p);legs.push(p);
+  p=new THREE.Group();p.position.set(s*.35,1.45,0);box(.14,.65,.16,vest,0,-.3,0,p);gr.add(p);arms.push(p)});
+ box(.5,.7,.3,vest,0,1.15,0,gr);box(.52,.08,.32,0xdddddd,0,1.05,0,gr);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),M(0xe0b090));h.position.y=1.7;gr.add(h);
+ const c=new THREE.Mesh(new THREE.SphereGeometry(.21,12,8,0,PI*2,0,PI/2),M(hat));c.position.y=1.73;gr.add(c);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(name,'rgba(0,0,0,.6)','#fff',320,64)}));sp.scale.set(2,.4,1);sp.position.y=2.3;gr.add(sp);shade(gr);return{g:gr,legs,arms}}
+const NP=[
+{n:'Mehmet Usta',r:'Depo Şefi',c:0xf2f2f2,hc:0xffffff,at:[-17,12],g:['Hoş geldin Hasan! Bugün sevkiyat yoğun.','Hasan, hızlı ol ama güvenlik her şeyden önce!'],ch:[['Bugün hedef ne şef?','Her kutu doğru rafa, her teslimat 100 ₺. On rafı da doldurursan vardiya primi var!',25],['Kolay gelsin şef.','Sağ ol evladım. Çay molasına yakında çıkarız.']]},
+{n:'Ayşe',r:'Sevkiyat Sorumlusu',c:0xe0663a,hc:0x2a8cd8,P:[[16,0],[16,20]],g:['Yeni sevkiyat geldi Hasan, palet alanına baktın mı?','Etiketleri iyi oku, geçen hafta A2 ile B2 karıştı!'],ch:[['Kaç rafımız var?','On tane: A1, A2, B1, B2, C1, C2, D1, D2, E1, E2. Hepsi dolunca raflar boşaltılır.'],['Tamamdır, bakıyorum.','Sağ ol, kolay gelsin!']]},
+{n:'Kemal',r:'Raf Görevlisi',c:0x3aa86b,hc:0xffd400,at:[14,-22.5],g:['Kolay gelsin Hasan, C1 rafı biraz sıkışık dikkat et.','Raflara yaklaşırken yavaş ol, çatalı ortala.'],ch:[['Rafa nasıl yerleştireyim?','Çatalı raf hizasına kaldır, yavaşça gir, sonra indir. Palet kendiliğinden oturur.'],['Merak etme, dikkatliyim.','Aferin. Geçen sene biri üst kirişe çarpmıştı, hâlâ konuşuruz!']]},
+{n:'Zeynep',r:'İSG Uzmanı',c:0xd8c020,hc:0xff8a00,P:[[-21,-2],[-21,-18]],g:['Hasan, kask ve emniyet kemeri tamam mı?','Yaya yolunda hız sınırı 5 km/h!'],ch:[['Tamam, hep takılı.','Güzel! Güvenlik her şeyden önemli.'],['Yükle hızlı gidersem?','Yük devrilir. Çatalı alçak tut, virajda yavaşla.']]},
+{n:'Ali',r:'Depocu',c:0x8a5ad0,hc:0xffd400,P:[[-8,-8],[8,-8]],g:['Çay molasına az kaldı Hasan!','Yeni sevkiyat geldi, paletler hazır.'],ch:[['Çay kimde?','Recep abinin ocağında, doğu duvarında.'],['Mola kaçta?','Vardiya bitince hep birlikte çay içeriz.']]},
+{n:'Recep Abi',r:'Çay Ocağı',c:0xb04a4a,hc:0xdddddd,at:[23,14.2],g:['Gel Hasan bir çay iç, demli!','Kolay gelsin, yorulma evladım.'],ch:[['Bir çay alayım.','Buyur, taze demlendi. Bu vardiya şansın açık!',10],['Sonra içerim.','Tamam, soğutma ha!']]}];
+const NPCS=NP.map(d=>{const w=worker(d.c,d.hc,d.n);const a=d.at||d.P[0];Object.assign(d,{w,g:w.g,x:a[0],z:a[1],i:1,ph:R()*6,sp:1.3});scene.add(d.g);return d});
+const pose=(n,a)=>{n.w.legs[0].rotation.x=Math.sin(n.ph)*a;n.w.legs[1].rotation.x=-Math.sin(n.ph)*a;n.w.arms[0].rotation.x=-Math.sin(n.ph)*a;n.w.arms[1].rotation.x=Math.sin(n.ph)*a};
+/* ---- Oyun durumu ---- */
+let running=false,T=300,score=0,delivered=0,fps=false,dlg=null,hit=0,tt;
+const keys={},arrow=new THREE.Mesh(new THREE.ConeGeometry(.5,1,12).rotateX(PI),new THREE.MeshBasicMaterial({color:0x22ee66}));arrow.visible=false;scene.add(arrow);
+function toast(t,c){const e=$('toast');e.textContent=t;e.style.color=c||'#fff';e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2400)}
+function addScore(n,t){score=Math.max(0,score+n);toast((n>0?'+':'')+n+' ₺  '+t,n>0?'#7CFC9A':'#ff8a80')}
+function place(b,p){p.x=b.x;p.z=b.z;p.y=1.56;p.g.rotation.y=0;F.carry=null;F.cd=.6;
+ if(b.done){toast('Bu raf dolu!','#ffb84d');return}
+ if(p.code!==b.code){addScore(-10,'Yanlış raf! '+p.code+' kutusu '+b.code+' rafına ait değil');return}
+ p.done=b.done=true;b.pallet=p;delivered++;const el=p.t0-T;let bn=el<45?40:el<90?20:0,m='Doğru teslimat';if(Math.abs(F.v)<.8){bn+=20;m+=' + hassas yerleştirme'}
+ addScore(100+bn,m);
+ if(bays.every(x=>x.done)){setTimeout(()=>{addScore(200,'Tüm raflar doldu, vardiya primi!');bays.forEach(x=>{x.done=false;scene.remove(x.pallet.g);pallets.splice(pallets.indexOf(x.pallet),1)});fill()},1200)}else fill()}
+function openDlg(n){dlg=n;$('dlg').style.display='block';$('dnm').innerHTML='Hasan ↔ '+n.n+' <small>('+n.r+')</small>';$('dtx').textContent=n.n.split(' ')[0]+': '+n.g[R()*n.g.length|0];choices()}
+function choices(){const d=$('dch');d.innerHTML='';dlg.ch.forEach((c,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+c[0];b.onclick=()=>pick(i);d.appendChild(b)});const x=document.createElement('button');x.textContent='3. Sohbeti bitir (E)';x.onclick=closeDlg;d.appendChild(x)}
+function pick(i){const c=dlg.ch[i];$('dtx').textContent=dlg.n.split(' ')[0]+': '+c[1];if(c[2]&&!dlg['b'+i]){dlg['b'+i]=1;addScore(c[2],'Bahşiş')}}
+function closeDlg(){dlg=null;$('dlg').style.display='none'}
+function near(){let b=null,bd=4.8;NPCS.forEach(n=>{const d=Math.hypot(n.x-F.x,n.z-F.z);if(d<bd){bd=d;b=n}});return b}
+addEventListener('keydown',e=>{keys[e.code]=1;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!running)return;
+ if(e.code==='KeyC')fps=!fps;
+ if(e.code==='KeyE'||e.code==='Escape'){if(dlg)closeDlg();else if(e.code==='KeyE'){const n=near();if(n)openDlg(n)}}
+ if(dlg&&e.code.startsWith('Digit')){const i=+e.code[5]-1;if(i<dlg.ch.length)pick(i);else if(i===dlg.ch.length)closeDlg()}});
+addEventListener('keyup',e=>keys[e.code]=0);
+let ac,osc,osc2,gn,lp,lfo;$('go').onclick=()=>{$('start').style.display='none';running=true;try{ac=new(window.AudioContext||webkitAudioContext)();
+ osc=ac.createOscillator();osc.type='triangle';osc2=ac.createOscillator();osc2.type='sawtooth';
+ const o2g=ac.createGain();o2g.gain.value=.35;lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;lp.Q.value=.5;
+ const eg=ac.createGain();eg.gain.value=.7;lfo=ac.createOscillator();lfo.type='sine';lfo.frequency.value=9;const lg=ac.createGain();lg.gain.value=.25;lfo.connect(lg);lg.connect(eg.gain);
+ gn=ac.createGain();gn.gain.value=.12;osc.connect(lp);osc2.connect(o2g);o2g.connect(lp);lp.connect(eg);eg.connect(gn);gn.connect(ac.destination);osc.start();osc2.start();lfo.start()}catch(e){}};
+/* ---- Çarpışma ---- */
+function sep(cx,cz,r,ox,oz,or){const dx=cx-ox,dz=cz-oz,d=Math.hypot(dx,dz),m=r+or;if(d<m&&d>1e-4){const p=(m-d)/d;F.x+=dx*p;F.z+=dz*p;return true}return false}
+function bsep(cx,cz,r,b){const px=cl(cx,b[0],b[1]),pz=cl(cz,b[2],b[3]),dx=cx-px,dz=cz-pz,d=Math.hypot(dx,dz);if(d<r){if(d>1e-4){F.x+=dx/d*(r-d);F.z+=dz/d*(r-d)}else F.z+=r;return true}return false}
+function collide(){let h=false,hn=null;for(const[off,r,body]of[[0,1,1],[2.1,.35,0]]){const cx=F.x+Math.sin(F.h)*off,cz=F.z+Math.cos(F.h)*off,L=29.5;
+ if(cx<-L+r){F.x+=-L+r-cx;h=true}if(cx>L-r){F.x+=L-r-cx;h=true}if(cz<-L+r){F.z+=-L+r-cz;h=true}if(cz>L-r){F.z+=L-r-cz;h=true}
+ for(const b of boxes){if(b.rack&&!body)continue;if(bsep(cx,cz,r,b.a))h=true}
+ for(const c of circles)if(sep(cx,cz,r,c[0],c[1],c[2]))h=true;
+ for(const n of NPCS)if(sep(cx,cz,r,n.x,n.z,.45)){h=true;hn=n}}
+ return[h,hn]}
+/* ---- Güncelleme ---- */
+function update(dt){const ctl=running&&!dlg,k=keys,s=Math.sin(F.h),c=Math.cos(F.h);
+ const th=ctl?(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0):0,st=ctl?(k.KeyA||k.ArrowLeft?1:0)-(k.KeyD||k.ArrowRight?1:0):0,fu=ctl?(k.KeyR||k.PageUp?1:0)-(k.KeyF||k.PageDown?1:0):0;
+ if(th){F.v+=th*(Math.sign(F.v)===-th?14:7)*dt}else{const d=4*dt;F.v=Math.abs(F.v)<d?0:F.v-Math.sign(F.v)*d}
+ if(k.Space||!ctl){const d=12*dt;F.v=Math.abs(F.v)<d?0:F.v-Math.sign(F.v)*d}
+ const mx=F.carry&&F.fy>1.2?3.5:6.5;F.v=cl(F.v,-3.5,mx);
+ F.h+=st*1.7*dt*Math.max(.3,Math.min(1,Math.abs(F.v)/2))*(F.v>=-.01?1:-1);
+ F.fy=cl(F.fy+fu*1.3*dt,0,3.1);F.x+=Math.sin(F.h)*F.v*dt;F.z+=Math.cos(F.h)*F.v*dt;
+ const sp0=Math.abs(F.v);let r=collide();r=collide();if(r[0]){F.v*=.6;if(r[1]&&sp0>2.5&&hit<=0){hit=2;addScore(-20,'Dikkat! Çalışana çarptın');}}
+ hit-=dt;F.cd-=dt;
+ const S=Math.sin(F.h),C=Math.cos(F.h);
+ if(!F.carry&&F.cd<=0){for(const p of pallets){if(p.done)continue;const dx=p.x-F.x,dz=p.z-F.z,lx=dx*C-dz*S,lz=dx*S+dz*C;
+  if(Math.abs(lx)<.5&&lz>1.1&&lz<2.2&&F.fy>=p.y+.12&&F.fy<p.y+.5){F.carry=p;p.t0=T;toast('Palet '+p.code+' alındı → '+p.code+' rafına götür','#ffd400');break}}}
+ const p=F.carry;
+ if(p){p.x=F.x+S*1.6;p.z=F.z+C*1.6;p.y=F.fy;p.g.rotation.y=F.h;
+  const b=bays.find(b=>Math.abs(p.x-b.x)<1.6&&Math.abs(p.z-b.z)<.8);
+  if(b&&F.fy<=1.6&&F.fy>=1.35)place(b,p);else if(F.fy<.02){p.y=0;F.carry=null;F.cd=.6}}
+ pallets.forEach(q=>q.g.position.set(q.x,q.y,q.z));
+ fl.position.set(F.x,0,F.z);fl.rotation.y=F.h;car.position.y=F.fy;wh.forEach(w=>w.rotation.x+=F.v*dt/.35);sw.rotation.z=-st*.8;driver.visible=!fps;
+ NPCS.forEach(n=>{if(n===dlg){n.g.rotation.y=Math.atan2(F.x-n.x,F.z-n.z);pose(n,0)}else if(n.P){const t=n.P[n.i],dx=t[0]-n.x,dz=t[1]-n.z,d=Math.hypot(dx,dz);if(d<.3)n.i=1-n.i;else{n.x+=dx/d*n.sp*dt;n.z+=dz/d*n.sp*dt;n.g.rotation.y=Math.atan2(dx,dz)}n.ph+=dt*6;pose(n,.6)}else pose(n,0);n.g.position.set(n.x,0,n.z)});
+ const tm=performance.now()/1000;
+ bays.forEach(b=>{const on=p&&p.code===b.code&&!b.done;b.mat.emissive.setHex(on?0x22cc55:0);b.mat.emissiveIntensity=on?.5+.5*Math.sin(tm*5):0;if(on){arrow.visible=true;arrow.position.set(b.x,6.3+.25*Math.sin(tm*4),b.z+.7)}});
+ if(!p)arrow.visible=false;
+ if(fps){cam.position.set(F.x-S*.1,2.05,F.z-C*.1);cam.lookAt(F.x+S*8,1.7,F.z+C*8)}
+ else{cam.position.lerp(new THREE.Vector3(F.x-S*7.5,4.8,F.z-C*7.5),Math.min(1,dt*4));cam.position.x=cl(cam.position.x,-29.5,29.5);cam.position.z=cl(cam.position.z,-29.5,29.5);cam.lookAt(F.x+S*2,1.5,F.z+C*2)}
+ if(osc){const f=36+Math.abs(F.v)*5+(fu?8:0),t=ac.currentTime;osc.frequency.setTargetAtTime(f,t,.15);osc2.frequency.setTargetAtTime(f*.5,t,.15);lp.frequency.setTargetAtTime(170+Math.abs(F.v)*18,t,.15);lfo.frequency.setTargetAtTime(8+Math.abs(F.v)*2.5,t,.15)}
+ if(running){T-=dt;if(T<=0){T=0;running=false;closeDlg();if(gn)gn.gain.value=0;const rt=score>=900?'Efsane Operatör ⭐⭐⭐':score>=500?'Usta Operatör ⭐⭐':score>=200?'İyi Çırak ⭐':'Daha çok pratik lazım';$('er').innerHTML='Teslim edilen palet: <b>'+delivered+'</b><br>Kazanılan maaş: <b>'+score+' ₺</b><br>'+rt;$('end').style.display='flex'}}
+ const t=p||pallets.filter(q=>!q.done).sort((a,b)=>Math.hypot(a.x-F.x,a.z-F.z)-Math.hypot(b.x-F.x,b.z-F.z))[0];
+ $('tk').textContent=t?'Kutu: '+t.code+' → Hedef Raf: '+t.code:'Yeni palet bekleniyor...';$('ts').textContent=p?'Palet çatalda, rafa götür!':'Palet alma alanına git';
+ $('sc').textContent=score+' ₺';$('tm').textContent=Math.floor(T/60)+':'+String(Math.floor(T%60)).padStart(2,'0');$('dv').textContent=delivered;
+ $('sp').textContent=(Math.abs(F.v)*3.6|0)+' km/h · Çatal '+F.fy.toFixed(1)+' m · '+(fps?'FPS':'TPS');
+ const n=near(),pr=$('prompt');if(n&&!dlg&&running){pr.style.display='block';pr.textContent='E — '+n.n+' ile konuş'}else pr.style.display='none'}
+fill();const clk=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);update(Math.min(clk.getDelta(),.05));ren.render(scene,cam)})();
+</script></body></html>
 
