@@ -172,29 +172,6 @@
             animation: floatingCallout 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* Kıbrıs Babası Dmitri maske düşme & ortaya çıkış animasyonu */
-        @keyframes dmitriReveal {
-            0% {
-                opacity: 0;
-                transform: scale(0.52) rotate(-11deg);
-                filter: blur(10px);
-            }
-            65% {
-                opacity: 1;
-                transform: scale(1.08) rotate(3deg);
-                filter: blur(0px);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1) rotate(0deg);
-                filter: blur(0px);
-            }
-        }
-
-        .dmitri-reveal-anim {
-            animation: dmitriReveal 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
         /* Jandarma oyun alanı dokunmatik kaydırma kilidi */
         #jandarma-track {
             touch-action: none;
@@ -221,31 +198,6 @@
 
     <!-- Bildirim / Toast Konteyneri -->
     <div id="toast-container" class="fixed top-16 right-3 sm:right-6 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
-
-    <!-- Kumarhaneci Seyhan Davet Bannerı (Her 1-2 dakikada bir veya manuel tetiklenir) -->
-    <div id="seyhan-invite-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94vw] max-w-xl rounded-2xl p-3.5 sm:p-4 bg-gradient-to-r from-amber-950/95 via-slate-900/95 to-purple-950/95 border border-amber-400/50 shadow-[0_12px_45px_rgba(245,158,11,0.35)] backdrop-blur-xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-2xl shrink-0">
-                    🎰
-                </div>
-                <div>
-                    <span class="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">SANAL KAPIŞMA DAVETİ</span>
-                    <p class="font-display font-bold text-sm sm:text-base text-white leading-snug">
-                        Kumarhaneci Seyhan seni kapışmaya davet ediyor
-                    </p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-                <button type="button" onclick="acceptSeyhanInvite()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 hover:brightness-110 active:scale-95 transition cursor-pointer">
-                    Kabul Et
-                </button>
-                <button type="button" onclick="declineSeyhanInvite()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-slate-200 active:scale-95 transition cursor-pointer">
-                    Reddet
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- Üst Gezinme ve Durum Çubuğu -->
     <header class="relative z-20 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
@@ -302,16 +254,6 @@
 
                 <button
                     type="button"
-                    onclick="triggerSeyhanInviteNow()"
-                    class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 flex items-center gap-1 transition cursor-pointer"
-                    title="Seyhan Kapışma Daveti Gönder"
-                >
-                    <span>🎰</span>
-                    <span class="hidden md:inline">Seyhan Daveti</span>
-                </button>
-
-                <button
-                    type="button"
                     id="mute-toggle-btn"
                     onclick="toggleMuteState()"
                     class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition cursor-pointer"
@@ -325,18 +267,28 @@
     </header>
 
     <!-- Ana İçerik Alanı -->
-    <main id="main-content" class="relative z-20 flex-grow flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <main id="main-content" class="relative z-20 flex-grow flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 gap-4">
 
-        <!-- Dinamik Genişlikli Oyun & Test Kartı -->
-        <section id="active-stage-card" class="glass-panel w-full max-w-xl rounded-3xl p-4 sm:p-7 transition-all duration-300">
+        <!-- ============================================================= -->
+        <!-- BÖLÜM 1: DAHİLİ HIZLI OYUNLAR VE TEST ALANI                   -->
+        <!-- ============================================================= -->
+        <section id="active-stage-card" class="glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-7 transition-all duration-300">
 
-            <!-- Dahili Oyun Sekmeleri -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-950/75 border border-white/10 mb-3">
+            <!-- Bölüm Başlığı & Dahili Oyun Sekmeleri -->
+            <div class="flex items-center justify-between px-1 mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-bold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    DAHİLİ MİNİ OYUNLAR
+                </span>
+                <span class="text-[10px] font-mono text-slate-400">Anında Oyna</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-950/80 border border-white/10 mb-5">
                 <button
                     type="button"
                     id="tab-zekos"
                     onclick="switchMode('zekos')"
-                    class="py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-gradient-to-r from-cyan-500/25 to-purple-500/25 text-white border border-cyan-400/40 shadow-sm transition cursor-pointer truncate"
+                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-gradient-to-r from-cyan-500/25 to-purple-500/25 text-white border border-cyan-400/40 shadow-sm transition cursor-pointer truncate"
                 >
                     ⚡ Zekoşa Bas
                 </button>
@@ -344,69 +296,18 @@
                     type="button"
                     id="tab-jandarma"
                     onclick="switchMode('jandarma')"
-                    class="py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate"
+                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate"
                 >
                     🚨 Jandarma Kaçış
                 </button>
                 <button
                     type="button"
-                    id="tab-seyhan"
-                    onclick="switchMode('seyhan')"
-                    class="py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate"
-                >
-                    🎰 Seyhan &amp; Dmitri
-                </button>
-                <button
-                    type="button"
                     id="tab-erdal"
                     onclick="switchMode('erdal')"
-                    class="py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate"
+                    class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate"
                 >
                     🪵 Usta Erdal Parke
                 </button>
-            </div>
-
-            <!-- Harici Oyun Portalları (Ayrı Bağlantı Alanı) -->
-            <div class="mb-5 p-2.5 rounded-2xl bg-slate-950/55 border border-white/10">
-                <div class="flex items-center justify-between px-1 mb-2">
-                    <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold">🌐 HARİCİ OYUN PORTALLARI</span>
-                    <span class="text-[10px] font-mono text-slate-500">Yeni Sekmede Açılır ↗</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <a
-                        href="https://al-sat.zekisim.fun/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-emerald-300\'>[AL-SAT]</span> ZEKOŞLA AL-SAT OYUNU bağlantısına yönlendiriliyor...')"
-                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-display font-extrabold text-center bg-gradient-to-r from-emerald-500/20 via-teal-500/20 to-cyan-500/20 hover:from-emerald-500/35 hover:to-cyan-500/35 text-emerald-200 border border-emerald-400/40 shadow-sm transition flex items-center justify-center gap-1.5"
-                        title="ZEKOŞLA AL-SAT OYUNU'na Git"
-                    >
-                        <span>📈 ZEKOŞLA AL-SAT</span>
-                        <span class="text-[11px] opacity-80">↗</span>
-                    </a>
-                    <a
-                        href="https://ayhan.zekisim.fun/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-amber-300\'>[ŞÖFÖR AYHAN]</span> ayhan.zekisim.fun adresine yönlendiriliyor...')"
-                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-display font-extrabold text-center bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-rose-500/20 hover:from-amber-500/35 hover:to-rose-500/35 text-amber-200 border border-amber-400/40 shadow-sm transition flex items-center justify-center gap-1.5"
-                        title="Şöför Ayhan Oyununa Git"
-                    >
-                        <span>🚐 Şöför Ayhan</span>
-                        <span class="text-[11px] opacity-80">↗</span>
-                    </a>
-                    <a
-                        href="./tutku-ofis/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-sky-300\'>[TUTKU OFİS]</span> İsmail\'in Kırtasiye Dükkanı açılıyor...')"
-                        class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-display font-extrabold text-center bg-gradient-to-r from-sky-500/20 via-indigo-500/20 to-purple-500/20 hover:from-sky-500/35 hover:to-purple-500/35 text-sky-200 border border-sky-400/40 shadow-sm transition flex items-center justify-center gap-1.5"
-                        title="Tutku Ofis Kırtasiye Oyununa Git"
-                    >
-                        <span>🏢 Tutku Ofis</span>
-                        <span class="text-[11px] opacity-80">↗</span>
-                    </a>
-                </div>
             </div>
 
             <!-- ========================================================= -->
@@ -534,116 +435,7 @@
             </div>
 
             <!-- ========================================================= -->
-            <!-- 3. MOD: KUMARHANECİ SEYHAN & KIBRIS BABASI DMITRI SLOT    -->
-            <!-- ========================================================= -->
-            <div id="mode-seyhan" class="hidden flex-col items-center text-center">
-                <div class="flex flex-col items-center gap-1.5 mb-4">
-                    <span id="seyhan-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 transition-all duration-300">
-                        🎰 SANAL PUAN OTOMATI
-                    </span>
-                    <h2 id="seyhan-modal-title" class="font-display font-extrabold text-xl sm:text-2xl text-white">
-                        Kumarhaneci Seyhan Kapışması
-                    </h2>
-                    <p class="text-xs text-slate-400 max-w-md">
-                        Tamamen eğlence amaçlı sanal puan oyunudur. 5 tur sonunda Seyhan'ı geçersen perde arkasındaki gerçek yüz ortaya çıkar!
-                    </p>
-                </div>
-
-                <!-- Kıbrıs Babası Dmitri Ortaya Çıkış Kartı (Seyhan yenilince animasyonla açılır) -->
-                <div id="dmitri-reveal-banner" class="hidden w-full mb-4 rounded-2xl p-4 bg-gradient-to-r from-rose-950/90 via-slate-950/95 to-amber-950/90 border-2 border-rose-500/60 shadow-[0_0_35px_rgba(244,63,94,0.35)]">
-                    <div class="flex flex-col sm:flex-row items-center gap-3.5 text-center sm:text-left">
-                        <div id="dmitri-avatar-box" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-slate-900 p-[2px] shrink-0 shadow-lg">
-                            <div class="w-full h-full rounded-2xl bg-slate-950 flex flex-col items-center justify-center">
-                                <span class="text-2xl leading-none">🕶️</span>
-                                <span class="text-[9px] font-mono font-bold text-amber-300 mt-0.5">KIBRIS</span>
-                            </div>
-                        </div>
-                        <div class="flex-1">
-                            <div class="inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30 mb-1">
-                                MASKE DÜŞTÜ • GERÇEK YÜZ ORTAYA ÇIKTI!
-                            </div>
-                            <h3 class="font-display font-extrabold text-lg text-white">
-                                Kıbrıs Babası Dmitri
-                            </h3>
-                            <p class="text-xs text-slate-300 mt-0.5">
-                                "Seyhan benim sadece vitrinimdi evlat... Şimdi Kıbrıs usulü <strong>1 özel el</strong> kapışacağız!"
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Skor Tablosu -->
-                <div class="grid grid-cols-3 gap-2.5 w-full mb-4">
-                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-2.5">
-                        <div class="text-[10px] font-mono text-slate-400">SENİN PUANIN</div>
-                        <div id="seyhan-player-score" class="font-display font-extrabold text-xl text-emerald-300 mt-0.5">100</div>
-                    </div>
-                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-2.5">
-                        <div class="text-[10px] font-mono text-slate-400">KALAN HAK</div>
-                        <div id="seyhan-spins-left" class="font-display font-extrabold text-xl text-cyan-300 mt-0.5">5</div>
-                    </div>
-                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-2.5">
-                        <div id="seyhan-opponent-label" class="text-[10px] font-mono text-slate-400">SEYHAN'IN PUANI</div>
-                        <div id="seyhan-bot-score" class="font-display font-extrabold text-xl text-amber-300 mt-0.5">100</div>
-                    </div>
-                </div>
-
-                <!-- 3 Makaralı Neon Slot Otomatı -->
-                <div class="w-full rounded-3xl p-4 sm:p-5 bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/40 shadow-[inset_0_0_30px_rgba(251,191,36,0.12)] mb-4">
-                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
-                        <div id="reel-0" class="h-24 sm:h-28 rounded-2xl bg-slate-950 border border-white/15 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
-                            7️⃣
-                        </div>
-                        <div id="reel-1" class="h-24 sm:h-28 rounded-2xl bg-slate-950 border border-white/15 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
-                            💎
-                        </div>
-                        <div id="reel-2" class="h-24 sm:h-28 rounded-2xl bg-slate-950 border border-white/15 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
-                            🍒
-                        </div>
-                    </div>
-                    <div class="mt-3 text-[11px] font-mono text-slate-400">
-                        7️⃣7️⃣7️⃣ = +300p • 💎💎💎 = +150p • Üçlü = +90p • İkili = +30p
-                    </div>
-                </div>
-
-                <!-- Durum Mesajı -->
-                <div id="seyhan-status-box" class="w-full rounded-2xl bg-white/[0.04] border border-white/10 px-4 py-3 text-xs sm:text-sm font-medium text-slate-200 mb-4">
-                    Seyhan: "Hadi bakalım kolu çek de şansını görelim!"
-                </div>
-
-                <!-- Aksiyon Butonları -->
-                <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
-                    <button
-                        type="button"
-                        id="seyhan-pull-btn"
-                        onclick="pullSeyhanLever()"
-                        class="flex-1 min-w-[180px] py-3.5 px-5 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 shadow-lg shadow-amber-500/25 hover:brightness-110 active:scale-95 transition cursor-pointer"
-                    >
-                        🕹️ KOLU ÇEK!
-                    </button>
-
-                    <button
-                        type="button"
-                        id="dmitri-final-btn"
-                        onclick="startDmitriFinalRound()"
-                        class="hidden flex-1 min-w-[200px] py-3.5 px-5 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-gradient-to-r from-rose-500 via-red-600 to-amber-500 text-white shadow-lg shadow-rose-500/35 hover:brightness-110 active:scale-95 transition cursor-pointer"
-                    >
-                        🕶️ DMITRI İLE 1 EL OYNA!
-                    </button>
-
-                    <button
-                        type="button"
-                        id="seyhan-rematch-btn"
-                        onclick="resetSeyhanDuel()"
-                        class="hidden py-3.5 px-5 rounded-2xl font-display font-bold text-xs sm:text-sm bg-white/10 hover:bg-white/15 text-white border border-white/15 transition cursor-pointer"
-                    >
-                        🔄 Yeni Kapışma
-                    </button>
-                </div>
-            </div>
-
-            <!-- ========================================================= -->
-            <!-- 4. MOD: USTA ERDAL İLE PARKE DÖŞEME MİNİ OYUNU (GELİŞMİŞ) -->
+            <!-- 3. MOD: USTA ERDAL İLE PARKE DÖŞEME MİNİ OYUNU (GELİŞMİŞ) -->
             <!-- ========================================================= -->
             <div id="mode-erdal" class="hidden flex-col">
                 <!-- Üst Bilgi & Puanlar -->
@@ -779,14 +571,144 @@
 
         </section>
 
+        <!-- ============================================================= -->
+        <!-- BÖLÜM 2: HARİCİ KLASÖR & SİTE OYUNLARI (AYRI PORTAL BÖLÜMÜ)   -->
+        <!-- ============================================================= -->
+        <section id="external-portals-card" class="glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-6 transition-all duration-300">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-purple-300 font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                        KLASÖR &amp; WEB OYUN PORTALLARI
+                    </span>
+                    <h3 class="font-display font-extrabold text-base sm:text-lg text-white mt-0.5">
+                        Bağımsız Oyun Dünyaları
+                    </h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-mono bg-white/5 text-slate-400 border border-white/10">
+                    Ayrı Klasör &amp; Alt Alan Adları ↗
+                </span>
+            </div>
+
+            <!-- Alt Kategori A: Yerel Klasör Oyunları -->
+            <div class="mb-4">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-300/90 font-semibold mb-2 px-1">
+                    📁 YEREL KLASÖR OYUNLARI (./KLASÖR/)
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <a
+                        href="./itir-eczanesi/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onclick="appendTerminalLog('<span class=\'text-emerald-300\'>[ITIR ECZANESİ]</span> ./itir-eczanesi/ klasöründeki oyun açılıyor...')"
+                        class="group p-3 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-slate-900/80 hover:from-emerald-500/30 hover:to-teal-500/25 border border-emerald-400/35 transition flex flex-col justify-between gap-2"
+                    >
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">💊</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">3D SİMÜLASYON</span>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-sm text-white group-hover:text-emerald-200 transition flex items-center justify-between">
+                                <span>ITIR ECZANESİ</span>
+                                <span class="text-xs opacity-75">↗</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Nöbetçi eczane işlet &amp; ilaç hazırla</p>
+                        </div>
+                    </a>
+
+                    <a
+                        href="./forklift-hasan/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onclick="appendTerminalLog('<span class=\'text-amber-300\'>[FORKLİFT HASAN]</span> ./forklift-hasan/ klasöründeki oyun açılıyor...')"
+                        class="group p-3 rounded-2xl bg-gradient-to-br from-amber-500/15 via-yellow-500/10 to-slate-900/80 hover:from-amber-500/30 hover:to-yellow-500/25 border border-amber-400/35 transition flex flex-col justify-between gap-2"
+                    >
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">🏗️</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">DEPO &amp; LOJİSTİK</span>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-sm text-white group-hover:text-amber-200 transition flex items-center justify-between">
+                                <span>Forklift Hasan</span>
+                                <span class="text-xs opacity-75">↗</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Paletleri devirmeden tırlara yükle</p>
+                        </div>
+                    </a>
+
+                    <a
+                        href="./tutku-ofis/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onclick="appendTerminalLog('<span class=\'text-sky-300\'>[TUTKU OFİS]</span> ./tutku-ofis/ klasöründeki kırtasiye oyunu açılıyor...')"
+                        class="group p-3 rounded-2xl bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-slate-900/80 hover:from-sky-500/30 hover:to-indigo-500/25 border border-sky-400/35 transition flex flex-col justify-between gap-2"
+                    >
+                        <div class="flex items-center justify-between">
+                            <span class="text-2xl">🏢</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200">KIRTASİYE</span>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-sm text-white group-hover:text-sky-200 transition flex items-center justify-between">
+                                <span>Tutku Ofis</span>
+                                <span class="text-xs opacity-75">↗</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">İsmail'in kırtasiye dükkanını yönet</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Alt Kategori B: Web & Alt Alan Adı Oyunları -->
+            <div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/90 font-semibold mb-2 px-1">
+                    🌐 WEB &amp; SUBDOMAIN OYUNLARI (*.ZEKISIM.FUN)
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a
+                        href="https://al-sat.zekisim.fun/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onclick="appendTerminalLog('<span class=\'text-cyan-300\'>[AL-SAT]</span> al-sat.zekisim.fun bağlantısına yönlendiriliyor...')"
+                        class="group p-3 rounded-2xl bg-gradient-to-r from-cyan-500/15 to-teal-500/15 hover:from-cyan-500/30 hover:to-teal-500/30 border border-cyan-400/35 transition flex items-center gap-3"
+                    >
+                        <span class="text-2xl shrink-0">📈</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-display font-extrabold text-sm text-white group-hover:text-cyan-200 transition flex items-center justify-between">
+                                <span class="truncate">ZEKOŞLA AL-SAT</span>
+                                <span class="text-xs opacity-75 ml-1">↗</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 truncate">al-sat.zekisim.fun • Piyasa &amp; Ticaret</p>
+                        </div>
+                    </a>
+
+                    <a
+                        href="https://ayhan.zekisim.fun/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onclick="appendTerminalLog('<span class=\'text-rose-300\'>[ŞÖFÖR AYHAN]</span> ayhan.zekisim.fun bağlantısına yönlendiriliyor...')"
+                        class="group p-3 rounded-2xl bg-gradient-to-r from-orange-500/15 to-rose-500/15 hover:from-orange-500/30 hover:to-rose-500/30 border border-orange-400/35 transition flex items-center gap-3"
+                    >
+                        <span class="text-2xl shrink-0">🚐</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-display font-extrabold text-sm text-white group-hover:text-orange-200 transition flex items-center justify-between">
+                                <span class="truncate">Şöför Ayhan</span>
+                                <span class="text-xs opacity-75 ml-1">↗</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 truncate">ayhan.zekisim.fun • Dolmuş &amp; Hat Sürüşü</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
         <!-- Canlı Olay Günlüğü (Kompakt Alt Konsol) -->
-        <div class="w-full max-w-xl mt-4 glass-panel rounded-2xl px-3.5 py-2.5 text-[11px] font-mono text-slate-300">
+        <div class="w-full max-w-2xl glass-panel rounded-2xl px-3.5 py-2.5 text-[11px] font-mono text-slate-300">
             <div class="flex items-center justify-between text-slate-400 mb-1">
                 <span class="uppercase tracking-wider text-[10px]">CANLI LOG</span>
                 <button type="button" onclick="clearTerminalLog()" class="text-[10px] text-cyan-300 hover:underline cursor-pointer">Temizle</button>
             </div>
             <div id="terminal-log-box" class="max-h-20 overflow-y-auto space-y-1 pr-1">
-                <div><span class="text-cyan-400">[SİSTEM]</span> ZEKİŞİM tam sürüm hazır. Davet zamanlayıcısı aktif.</div>
+                <div><span class="text-cyan-400">[SİSTEM]</span> ZEKİŞİM tam sürüm hazır. Klasör ve web portalları yüklendi.</div>
             </div>
         </div>
     </main>
@@ -920,22 +842,9 @@
                         osc.start(now + idx * 0.07);
                         osc.stop(now + idx * 0.07 + 0.24);
                     });
-                } else if (type === 'dmitri_intro') {
-                    [110, 130.81, 164.81, 220].forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sawtooth';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-                        gain.gain.setValueAtTime(0.16, now + idx * 0.08);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.45);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.08);
-                        osc.stop(now + idx * 0.08 + 0.48);
-                });
-            }
-        } catch (_) {}
-    }
+                }
+            } catch (_) {}
+        }
 
         /* =====================================================================
            2. ÜST BAR, BİLDİRİM (TOAST) VE LOG YARDIMCILARI
@@ -1027,16 +936,34 @@
            ===================================================================== */
         function switchMode(mode) {
             currentMode = mode;
-            const modes = ['zekos', 'jandarma', 'seyhan', 'erdal'];
+            const modes = ['zekos', 'jandarma', 'erdal'];
             const card = document.getElementById('active-stage-card');
+            const portalsCard = document.getElementById('external-portals-card');
+            const logCard = document.getElementById('terminal-log-box')?.parentElement;
 
             if (card) {
                 if (mode === 'jandarma' || mode === 'erdal') {
-                    card.classList.remove('max-w-xl');
+                    card.classList.remove('max-w-2xl');
                     card.classList.add('max-w-3xl');
+                    if (portalsCard) {
+                        portalsCard.classList.remove('max-w-2xl');
+                        portalsCard.classList.add('max-w-3xl');
+                    }
+                    if (logCard) {
+                        logCard.classList.remove('max-w-2xl');
+                        logCard.classList.add('max-w-3xl');
+                    }
                 } else {
                     card.classList.remove('max-w-3xl');
-                    card.classList.add('max-w-xl');
+                    card.classList.add('max-w-2xl');
+                    if (portalsCard) {
+                        portalsCard.classList.remove('max-w-3xl');
+                        portalsCard.classList.add('max-w-2xl');
+                    }
+                    if (logCard) {
+                        logCard.classList.remove('max-w-3xl');
+                        logCard.classList.add('max-w-2xl');
+                    }
                 }
             }
 
@@ -1054,9 +981,9 @@
                 }
                 if (tab) {
                     if (m === mode) {
-                        tab.className = 'py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-gradient-to-r from-cyan-500/25 to-purple-500/25 text-white border border-cyan-400/40 shadow-sm transition cursor-pointer truncate';
+                        tab.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-gradient-to-r from-cyan-500/25 to-purple-500/25 text-white border border-cyan-400/40 shadow-sm transition cursor-pointer truncate';
                     } else {
-                        tab.className = 'py-2 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate';
+                        tab.className = 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-display font-bold text-slate-400 hover:text-white border border-transparent transition cursor-pointer truncate';
                     }
                 }
             });
@@ -1801,288 +1728,6 @@
         }
 
         /* =====================================================================
-           6. MOD 3: KUMARHANECİ SEYHAN & KIBRIS BABASI DMITRI SLOT OYUNU
-           ===================================================================== */
-        const slotSymbols = ['7️⃣', '💎', '🍒', '🔔', '🍀'];
-        let seyhanPlayerScore = 100;
-        let seyhanBotScore = 100;
-        let seyhanSpinsLeft = 5;
-        let seyhanIsSpinning = false;
-        let isDmitriPhase = false;
-        let dmitriRoundCompleted = false;
-        let seyhanInviteTimer = null;
-
-        function scheduleNextSeyhanInvite() {
-            if (seyhanInviteTimer) clearTimeout(seyhanInviteTimer);
-            // 60 - 120 saniye arası rastgele davet
-            const delayMs = 60000 + Math.floor(Math.random() * 60000);
-            seyhanInviteTimer = setTimeout(() => {
-                triggerSeyhanInviteNow();
-                scheduleNextSeyhanInvite();
-            }, delayMs);
-        }
-
-        function triggerSeyhanInviteNow() {
-            const banner = document.getElementById('seyhan-invite-banner');
-            if (banner) {
-                banner.classList.remove('hidden');
-                playGameSfx('energy');
-            }
-        }
-
-        function acceptSeyhanInvite() {
-            const banner = document.getElementById('seyhan-invite-banner');
-            if (banner) banner.classList.add('hidden');
-            switchMode('seyhan');
-            resetSeyhanDuel();
-            showToast('Kumarhaneci Seyhan ile sanal kapışma başladı!', 'warn');
-        }
-
-        function declineSeyhanInvite() {
-            const banner = document.getElementById('seyhan-invite-banner');
-            if (banner) banner.classList.add('hidden');
-            showToast('Seyhanın daveti reddedildi.', 'info');
-        }
-
-        function updateSeyhanUI() {
-            const pEl = document.getElementById('seyhan-player-score');
-            const bEl = document.getElementById('seyhan-bot-score');
-            const sEl = document.getElementById('seyhan-spins-left');
-            if (pEl) pEl.textContent = seyhanPlayerScore;
-            if (bEl) bEl.textContent = seyhanBotScore;
-            if (sEl) sEl.textContent = seyhanSpinsLeft;
-        }
-
-        function evaluateSlotRoll(r0, r1, r2) {
-            if (r0 === r1 && r1 === r2) {
-                if (r0 === '7️⃣') return { points: 300, label: 'JACKPOT! 7️⃣ 7️⃣ 7️⃣ (+300p)' };
-                if (r0 === '💎') return { points: 150, label: 'ÜÇLÜ ELMAS! 💎 💎 💎 (+150p)' };
-                return { points: 90, label: `ÜÇLÜ EŞLEŞME! ${r0} ${r1} ${r2} (+90p)` };
-            }
-            if (r0 === r1 || r1 === r2 || r0 === r2) {
-                return { points: 30, label: `İKİLİ EŞLEŞME! ${r0} ${r1} ${r2} (+30p)` };
-            }
-            return { points: 10, label: `Teselli Puanı ${r0} ${r1} ${r2} (+10p)` };
-        }
-
-        function triggerDmitriRevealAnimation() {
-            const dmitriBanner = document.getElementById('dmitri-reveal-banner');
-            const avatarBox = document.getElementById('dmitri-avatar-box');
-            const dmitriBtn = document.getElementById('dmitri-final-btn');
-            const pullBtn = document.getElementById('seyhan-pull-btn');
-            const rematchBtn = document.getElementById('seyhan-rematch-btn');
-            const badge = document.getElementById('seyhan-mode-badge');
-            const title = document.getElementById('seyhan-modal-title');
-            const opponentLabel = document.getElementById('seyhan-opponent-label');
-            const statusBox = document.getElementById('seyhan-status-box');
-
-            triggerCardShake();
-            playGameSfx('dmitri_intro');
-            speakGameVoice('Maske düştü! Kıbrıs Babası Dmitri sahneye çıktı!', 0.82, 0.96);
-            appendTerminalLog('<span class="text-rose-400">[DMITRI]</span> Seyhan yenildi! Kıbrıs Babası Dmitri gerçek yüzüyle ortaya çıktı!');
-
-            if (dmitriBanner) {
-                dmitriBanner.classList.remove('hidden');
-                dmitriBanner.classList.remove('dmitri-reveal-anim');
-                void dmitriBanner.offsetWidth;
-                dmitriBanner.classList.add('dmitri-reveal-anim');
-            }
-            if (avatarBox) {
-                avatarBox.classList.add('animate-bounce');
-            }
-            if (badge) {
-                badge.textContent = '🕶️ KIBRIS BABASI DMITRI FİNALİ';
-                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40 transition-all duration-300';
-            }
-            if (title) {
-                title.textContent = 'Kıbrıs Babası Dmitri Hesaplaşması';
-            }
-            if (opponentLabel) {
-                opponentLabel.textContent = "DMITRI'NİN PUANI";
-            }
-            if (pullBtn) pullBtn.classList.add('hidden');
-            if (rematchBtn) rematchBtn.classList.add('hidden');
-            if (dmitriBtn) dmitriBtn.classList.remove('hidden');
-            if (statusBox) {
-                statusBox.textContent = 'Dmitri: "Seyhanı geçtin ama Kıbrıs masası başka çalışır. 1 el cesaretin var mı?"';
-            }
-        }
-
-        function pullSeyhanLever() {
-            if (seyhanIsSpinning || seyhanSpinsLeft <= 0) return;
-            seyhanIsSpinning = true;
-            seyhanSpinsLeft -= 1;
-            updateSeyhanUI();
-
-            const reels = [
-                document.getElementById('reel-0'),
-                document.getElementById('reel-1'),
-                document.getElementById('reel-2'),
-            ];
-            const statusBox = document.getElementById('seyhan-status-box');
-            const pullBtn = document.getElementById('seyhan-pull-btn');
-            const rematchBtn = document.getElementById('seyhan-rematch-btn');
-
-            if (statusBox) {
-                statusBox.textContent = isDmitriPhase ? 'Makaralar Kıbrıs Babası Dmitri için dönüyor...' : 'Makaralar dönüyor...';
-            }
-
-            let tickCount = 0;
-            const spinInterval = setInterval(() => {
-                tickCount += 1;
-                playGameSfx('slot_tick');
-                reels.forEach((r) => {
-                    if (r) r.textContent = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-                });
-            }, 90);
-
-            setTimeout(() => {
-                clearInterval(spinInterval);
-
-                const r0 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-                const r1 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-                const r2 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-
-                if (reels[0]) reels[0].textContent = r0;
-                if (reels[1]) reels[1].textContent = r1;
-                if (reels[2]) reels[2].textContent = r2;
-
-                const playerRes = evaluateSlotRoll(r0, r1, r2);
-                const playerGain = playerRes.points;
-
-                // Rakip simülasyonu
-                const b0 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-                const b1 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-                const b2 = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
-                const botGain = evaluateSlotRoll(b0, b1, b2).points;
-
-                seyhanPlayerScore += playerGain;
-                seyhanBotScore += botGain;
-                updateSeyhanUI();
-
-                if (playerGain >= 90) {
-                    playGameSfx('slot_win');
-                }
-
-                if (statusBox) {
-                    const rivalName = isDmitriPhase ? 'Dmitri' : 'Seyhan';
-                    statusBox.textContent = `${playerRes.label} | ${rivalName}: +${botGain}p`;
-                }
-
-                if (isDmitriPhase) {
-                    dmitriRoundCompleted = true;
-                    isDmitriPhase = false;
-                    if (pullBtn) pullBtn.classList.add('hidden');
-                    if (rematchBtn) rematchBtn.classList.remove('hidden');
-
-                    let dmitriVerdict = '';
-                    if (playerGain > botGain) {
-                        dmitriVerdict = `👑 DMITRI'Yİ DE DEVİRDİN! Bu el +${playerGain}p vs Dmitri +${botGain}p! Kıbrıs masası artık senin!`;
-                        speakGameVoice('Helal olsun evlat, Kıbrıs Babası Dmitriyi de devirdin!', 0.95, 1.0);
-                        triggerCardShake();
-                    } else if (playerGain < botGain) {
-                        dmitriVerdict = `🕶️ Dmitri bu özel elde +${botGain}p (sen +${playerGain}p) alarak Kıbrıs ağırlığını koydu!`;
-                        speakGameVoice('Kıbrıs masasında son sözü Dmitri söyler!', 0.8, 0.95);
-                    } else {
-                        dmitriVerdict = `🤝 Dmitri ile özel el berabere (+${playerGain}p)! Kıbrıs Babası saygıyla selamladı.`;
-                        speakGameVoice('Berabere kaldık evlat, sağlam oynadın!', 0.85, 0.98);
-                    }
-                    if (statusBox) statusBox.textContent = dmitriVerdict;
-                    appendTerminalLog(`<span class="text-rose-300">[DMITRI FİNAL]</span> ${dmitriVerdict}`);
-                    seyhanIsSpinning = false;
-                    return;
-                }
-
-                if (seyhanSpinsLeft <= 0) {
-                    if (seyhanPlayerScore > seyhanBotScore) {
-                        if (statusBox) {
-                            statusBox.textContent = `🏆 Seyhan'ı ${seyhanPlayerScore} - ${seyhanBotScore} mağlup ettin! Ama perdenin arkasından biri çıkıyor...`;
-                        }
-                        setTimeout(() => {
-                            triggerDmitriRevealAnimation();
-                        }, 550);
-                    } else if (seyhanPlayerScore < seyhanBotScore) {
-                        if (pullBtn) pullBtn.classList.add('hidden');
-                        if (rematchBtn) rematchBtn.classList.remove('hidden');
-                        if (statusBox) {
-                            statusBox.textContent = `😈 Seyhan ${seyhanBotScore} - ${seyhanPlayerScore} kazandı: "Tekrar kapışmak ister misin?"`;
-                        }
-                        speakGameVoice('Seyhan kazandı, tekrar denemek ister misin?', 1.0, 1.02);
-                    } else {
-                        if (pullBtn) pullBtn.classList.add('hidden');
-                        if (rematchBtn) rematchBtn.classList.remove('hidden');
-                        if (statusBox) {
-                            statusBox.textContent = `🤝 Berabere (${seyhanPlayerScore} - ${seyhanBotScore})! Rövanş zamanı!`;
-                        }
-                    }
-                }
-
-                seyhanIsSpinning = false;
-            }, 680);
-        }
-
-        function startDmitriFinalRound() {
-            isDmitriPhase = true;
-            seyhanSpinsLeft = 1;
-            updateSeyhanUI();
-
-            const dmitriBtn = document.getElementById('dmitri-final-btn');
-            const pullBtn = document.getElementById('seyhan-pull-btn');
-            const statusBox = document.getElementById('seyhan-status-box');
-
-            if (dmitriBtn) dmitriBtn.classList.add('hidden');
-            if (pullBtn) {
-                pullBtn.classList.remove('hidden');
-                pullBtn.innerHTML = '<span>🕶️ DMITRI\'YE KARŞI KOLU ÇEK (1 EL)!</span>';
-            }
-            if (statusBox) {
-                statusBox.textContent = 'Dmitri: "Tek el hakkın var evlat. Kolu çek ve kaderini gör!"';
-            }
-            speakGameVoice('Tek el hakkın var evlat, kolu çek!', 0.84, 0.98);
-        }
-
-        function resetSeyhanDuel() {
-            seyhanPlayerScore = 100;
-            seyhanBotScore = 100;
-            seyhanSpinsLeft = 5;
-            seyhanIsSpinning = false;
-            isDmitriPhase = false;
-            dmitriRoundCompleted = false;
-
-            const dmitriBanner = document.getElementById('dmitri-reveal-banner');
-            const dmitriBtn = document.getElementById('dmitri-final-btn');
-            const pullBtn = document.getElementById('seyhan-pull-btn');
-            const rematchBtn = document.getElementById('seyhan-rematch-btn');
-            const badge = document.getElementById('seyhan-mode-badge');
-            const title = document.getElementById('seyhan-modal-title');
-            const opponentLabel = document.getElementById('seyhan-opponent-label');
-            const statusBox = document.getElementById('seyhan-status-box');
-
-            if (dmitriBanner) dmitriBanner.classList.add('hidden');
-            if (dmitriBtn) dmitriBtn.classList.add('hidden');
-            if (rematchBtn) rematchBtn.classList.add('hidden');
-            if (pullBtn) {
-                pullBtn.classList.remove('hidden');
-                pullBtn.innerHTML = '<span>🕹️ KOLU ÇEK!</span>';
-            }
-            if (badge) {
-                badge.textContent = '🎰 SANAL PUAN OTOMATI';
-                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30 transition-all duration-300';
-            }
-            if (title) {
-                title.textContent = 'Kumarhaneci Seyhan Kapışması';
-            }
-            if (opponentLabel) {
-                opponentLabel.textContent = "SEYHAN'IN PUANI";
-            }
-            if (statusBox) {
-                statusBox.textContent = 'Seyhan: "Hadi bakalım kolu çek de şansını görelim!"';
-            }
-
-            updateSeyhanUI();
-        }
-
-        /* =====================================================================
            7. İNTERAKTİF ARKA PLAN PARÇACIK TUVALİ & BAŞLATMA
            ===================================================================== */
         const bgCanvas = document.getElementById('bg-canvas');
@@ -2189,7 +1834,6 @@
             }
             resizeBgCanvas();
             animateBgCanvas();
-            scheduleNextSeyhanInvite();
         });
     </script>
 </body>
