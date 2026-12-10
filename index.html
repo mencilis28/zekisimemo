@@ -55,17 +55,18 @@
     <style>
         /* Temel mobil & dokunmatik iyileştirmeleri */
         html, body {
-            min-height: 100dvh;
+            min-height: 100%;
             background-color: #070711;
             color: #f8fafc;
             overflow-x: hidden;
-            overscroll-behavior-y: contain;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Butonlarda çift dokunma yakınlaştırmasını önle */
-        button, [role="button"] {
-            touch-action: manipulation;
+        /* Butonlarda çift dokunma yakınlaştırmasını önle, dikey sayfa kaydırmasına izin ver */
+        button, [role="button"], a {
+            touch-action: pan-y manipulation;
             user-select: none;
         }
 
@@ -176,25 +177,15 @@
         #jandarma-track {
             touch-action: none;
         }
-
-        /* Özel ince kaydırma çubuğu */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.5);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.3);
-            border-radius: 9999px;
-        }
     </style>
 </head>
 <body class="relative min-h-[100dvh] flex flex-col justify-between text-slate-100 selection:bg-cyan-400/30 selection:text-cyan-200">
 
     <!-- İnteraktif Arka Plan Parçacık Tuvali -->
     <canvas id="bg-canvas"></canvas>
+
+    <!-- Arka Plan Müziği (Maskenin_Ardındaki.mp3) -->
+    <audio id="bg-music" src="Maskenin_Ardındaki.mp3" loop preload="auto"></audio>
 
     <!-- Bildirim / Toast Konteyneri -->
     <div id="toast-container" class="fixed top-16 right-3 sm:right-6 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
@@ -254,6 +245,17 @@
 
                 <button
                     type="button"
+                    id="bgm-toggle-btn"
+                    onclick="toggleBackgroundMusic()"
+                    class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-medium bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-400/35 flex items-center gap-1.5 transition cursor-pointer"
+                    title="Dimitri — Kıbrıs Babası Başlat / Duraklat"
+                >
+                    <span id="bgm-eq-icon" class="text-xs">🎵</span>
+                    <span id="bgm-btn-label" class="hidden sm:inline">Dimitri Çal</span>
+                </button>
+
+                <button
+                    type="button"
                     id="mute-toggle-btn"
                     onclick="toggleMuteState()"
                     class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition cursor-pointer"
@@ -264,10 +266,49 @@
                 </button>
             </div>
         </div>
+
+        <!-- Arka Plan Şarkı Çalar & Canlı Söz Barı (Dimitri - Kıbrıs Babası) -->
+        <div id="bgm-player-bar" class="glass-panel rounded-2xl px-3.5 py-2 mt-2 flex items-center justify-between gap-3 border border-purple-500/25">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button
+                    type="button"
+                    onclick="toggleBackgroundMusic()"
+                    id="bgm-play-circle"
+                    class="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-md active:scale-95 transition cursor-pointer"
+                    aria-label="Müzik Oynat / Duraklat"
+                >
+                    ▶
+                </button>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-display font-extrabold text-purple-200 truncate">Dimitri — Kıbrıs Babası</span>
+                        <span id="bgm-status-pill" class="px-1.5 py-0.2 rounded text-[9px] font-mono bg-white/10 text-slate-300">HAZIR</span>
+                    </div>
+                    <p id="bgm-lyric-line" class="text-[11px] text-cyan-300/90 font-medium truncate">
+                        "Işıklar söner, asıl oyun başlar koçum..." (Ekrana dokununca başlar)
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <input
+                    type="range"
+                    id="bgm-volume-slider"
+                    min="0"
+                    max="100"
+                    value="65"
+                    oninput="setBgmVolume(this.value)"
+                    class="w-16 sm:w-20 accent-purple-400 cursor-pointer"
+                    title="Müzik Ses Seviyesi"
+                />
+            </div>
+        </div>
     </header>
 
+    <!-- Arka Plan Ses Dosyası (dimitri-kibris-babasi.mp3 aynı klasöre eklendiğinde otomatik çalar) -->
+    <audio id="bg-music-audio" src="dimitri-kibris-babasi.mp3" loop preload="auto"></audio>
+
     <!-- Ana İçerik Alanı -->
-    <main id="main-content" class="relative z-20 flex-grow flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 gap-4">
+    <main id="main-content" class="relative z-20 flex-grow flex flex-col items-center justify-start w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 gap-4">
 
         <!-- ============================================================= -->
         <!-- BÖLÜM 1: DAHİLİ HIZLI OYUNLAR VE TEST ALANI                   -->
@@ -572,145 +613,125 @@
         </section>
 
         <!-- ============================================================= -->
-        <!-- BÖLÜM 2: HARİCİ KLASÖR & SİTE OYUNLARI (AYRI PORTAL BÖLÜMÜ)   -->
+        <!-- BÖLÜM 2: TÜM OYUN PORTALLARI (BİRLEŞTİRİLMİŞ & SADE)          -->
         <!-- ============================================================= -->
         <section id="external-portals-card" class="glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-6 transition-all duration-300">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
-                <div>
-                    <span class="text-[11px] font-mono uppercase tracking-wider text-purple-300 font-bold flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
-                        KLASÖR &amp; WEB OYUN PORTALLARI
-                    </span>
-                    <h3 class="font-display font-extrabold text-base sm:text-lg text-white mt-0.5">
-                        Bağımsız Oyun Dünyaları
-                    </h3>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg text-[10px] font-mono bg-white/5 text-slate-400 border border-white/10">
-                    Ayrı Klasör &amp; Alt Alan Adları ↗
-                </span>
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <a
+                    href="./akif-tuzlamacilik/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/15 via-cyan-500/10 to-slate-900/80 hover:from-blue-500/30 hover:to-cyan-500/25 border border-blue-400/35 transition flex flex-col justify-between gap-2"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🚛</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-200">3D KAR &amp; TUZ</span>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-sm text-white group-hover:text-blue-200 transition flex items-center justify-between">
+                            <span>Akif Tuzlamacılık</span>
+                            <span class="text-xs opacity-75">↗</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Buzlu yolları tuzla &amp; temizle</p>
+                    </div>
+                </a>
 
-            <!-- Alt Kategori A: Yerel Klasör Oyunları -->
-            <div class="mb-4">
-                <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-300/90 font-semibold mb-2 px-1">
-                    📁 YEREL KLASÖR OYUNLARI (./KLASÖR/)
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <a
-                        href="./itir-eczanesi/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-emerald-300\'>[ITIR ECZANESİ]</span> ./itir-eczanesi/ klasöründeki oyun açılıyor...')"
-                        class="group p-3 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-slate-900/80 hover:from-emerald-500/30 hover:to-teal-500/25 border border-emerald-400/35 transition flex flex-col justify-between gap-2"
-                    >
-                        <div class="flex items-center justify-between">
-                            <span class="text-2xl">💊</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">3D SİMÜLASYON</span>
+                <a
+                    href="./itir-eczanesi/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-slate-900/80 hover:from-emerald-500/30 hover:to-teal-500/25 border border-emerald-400/35 transition flex flex-col justify-between gap-2"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">💊</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">3D SİMÜLASYON</span>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-sm text-white group-hover:text-emerald-200 transition flex items-center justify-between">
+                            <span>ITIR ECZANESİ</span>
+                            <span class="text-xs opacity-75">↗</span>
                         </div>
-                        <div>
-                            <div class="font-display font-extrabold text-sm text-white group-hover:text-emerald-200 transition flex items-center justify-between">
-                                <span>ITIR ECZANESİ</span>
-                                <span class="text-xs opacity-75">↗</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Nöbetçi eczane işlet &amp; ilaç hazırla</p>
-                        </div>
-                    </a>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Nöbetçi eczane işlet &amp; ilaç hazırla</p>
+                    </div>
+                </a>
 
-                    <a
-                        href="./forklift-hasan/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-amber-300\'>[FORKLİFT HASAN]</span> ./forklift-hasan/ klasöründeki oyun açılıyor...')"
-                        class="group p-3 rounded-2xl bg-gradient-to-br from-amber-500/15 via-yellow-500/10 to-slate-900/80 hover:from-amber-500/30 hover:to-yellow-500/25 border border-amber-400/35 transition flex flex-col justify-between gap-2"
-                    >
-                        <div class="flex items-center justify-between">
-                            <span class="text-2xl">🏗️</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">DEPO &amp; LOJİSTİK</span>
+                <a
+                    href="./forklift-hasan/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/15 via-yellow-500/10 to-slate-900/80 hover:from-amber-500/30 hover:to-yellow-500/25 border border-amber-400/35 transition flex flex-col justify-between gap-2"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🏗️</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">DEPO &amp; LOJİSTİK</span>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-sm text-white group-hover:text-amber-200 transition flex items-center justify-between">
+                            <span>Forklift Hasan</span>
+                            <span class="text-xs opacity-75">↗</span>
                         </div>
-                        <div>
-                            <div class="font-display font-extrabold text-sm text-white group-hover:text-amber-200 transition flex items-center justify-between">
-                                <span>Forklift Hasan</span>
-                                <span class="text-xs opacity-75">↗</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Paletleri devirmeden tırlara yükle</p>
-                        </div>
-                    </a>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Paletleri devirmeden tırlara yükle</p>
+                    </div>
+                </a>
 
-                    <a
-                        href="./tutku-ofis/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-sky-300\'>[TUTKU OFİS]</span> ./tutku-ofis/ klasöründeki kırtasiye oyunu açılıyor...')"
-                        class="group p-3 rounded-2xl bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-slate-900/80 hover:from-sky-500/30 hover:to-indigo-500/25 border border-sky-400/35 transition flex flex-col justify-between gap-2"
-                    >
-                        <div class="flex items-center justify-between">
-                            <span class="text-2xl">🏢</span>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200">KIRTASİYE</span>
+                <a
+                    href="./tutku-ofis/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group p-3.5 rounded-2xl bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-slate-900/80 hover:from-sky-500/30 hover:to-indigo-500/25 border border-sky-400/35 transition flex flex-col justify-between gap-2"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🏢</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200">KIRTASİYE</span>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-sm text-white group-hover:text-sky-200 transition flex items-center justify-between">
+                            <span>Tutku Ofis</span>
+                            <span class="text-xs opacity-75">↗</span>
                         </div>
-                        <div>
-                            <div class="font-display font-extrabold text-sm text-white group-hover:text-sky-200 transition flex items-center justify-between">
-                                <span>Tutku Ofis</span>
-                                <span class="text-xs opacity-75">↗</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">İsmail'in kırtasiye dükkanını yönet</p>
-                        </div>
-                    </a>
-                </div>
-            </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">İsmail'in kırtasiye dükkanını yönet</p>
+                    </div>
+                </a>
 
-            <!-- Alt Kategori B: Web & Alt Alan Adı Oyunları -->
-            <div>
-                <div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300/90 font-semibold mb-2 px-1">
-                    🌐 WEB &amp; SUBDOMAIN OYUNLARI (*.ZEKISIM.FUN)
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <a
-                        href="https://al-sat.zekisim.fun/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-cyan-300\'>[AL-SAT]</span> al-sat.zekisim.fun bağlantısına yönlendiriliyor...')"
-                        class="group p-3 rounded-2xl bg-gradient-to-r from-cyan-500/15 to-teal-500/15 hover:from-cyan-500/30 hover:to-teal-500/30 border border-cyan-400/35 transition flex items-center gap-3"
-                    >
-                        <span class="text-2xl shrink-0">📈</span>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-display font-extrabold text-sm text-white group-hover:text-cyan-200 transition flex items-center justify-between">
-                                <span class="truncate">ZEKOŞLA AL-SAT</span>
-                                <span class="text-xs opacity-75 ml-1">↗</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 truncate">al-sat.zekisim.fun • Piyasa &amp; Ticaret</p>
+                <a
+                    href="https://al-sat.zekisim.fun/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group p-3.5 rounded-2xl bg-gradient-to-br from-cyan-500/15 via-teal-500/10 to-slate-900/80 hover:from-cyan-500/30 hover:to-teal-500/25 border border-cyan-400/35 transition flex flex-col justify-between gap-2"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">📈</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">TİCARET</span>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-sm text-white group-hover:text-cyan-200 transition flex items-center justify-between">
+                            <span>ZEKOŞLA AL-SAT</span>
+                            <span class="text-xs opacity-75">↗</span>
                         </div>
-                    </a>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Piyasa takibi &amp; al-sat simülasyonu</p>
+                    </div>
+                </a>
 
-                    <a
-                        href="https://ayhan.zekisim.fun/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onclick="appendTerminalLog('<span class=\'text-rose-300\'>[ŞÖFÖR AYHAN]</span> ayhan.zekisim.fun bağlantısına yönlendiriliyor...')"
-                        class="group p-3 rounded-2xl bg-gradient-to-r from-orange-500/15 to-rose-500/15 hover:from-orange-500/30 hover:to-rose-500/30 border border-orange-400/35 transition flex items-center gap-3"
-                    >
-                        <span class="text-2xl shrink-0">🚐</span>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-display font-extrabold text-sm text-white group-hover:text-orange-200 transition flex items-center justify-between">
-                                <span class="truncate">Şöför Ayhan</span>
-                                <span class="text-xs opacity-75 ml-1">↗</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 truncate">ayhan.zekisim.fun • Dolmuş &amp; Hat Sürüşü</p>
+                <a
+                    href="https://ayhan.zekisim.fun/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group p-3.5 rounded-2xl bg-gradient-to-br from-orange-500/15 via-rose-500/10 to-slate-900/80 hover:from-orange-500/30 hover:to-rose-500/25 border border-orange-400/35 transition flex flex-col justify-between gap-2"
+                >
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">🚐</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200">SÜRÜŞ</span>
+                    </div>
+                    <div>
+                        <div class="font-display font-extrabold text-sm text-white group-hover:text-orange-200 transition flex items-center justify-between">
+                            <span>Şöför Ayhan</span>
+                            <span class="text-xs opacity-75">↗</span>
                         </div>
-                    </a>
-                </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Dolmuş &amp; hat sürüş macerası</p>
+                    </div>
+                </a>
             </div>
         </section>
-
-        <!-- Canlı Olay Günlüğü (Kompakt Alt Konsol) -->
-        <div class="w-full max-w-2xl glass-panel rounded-2xl px-3.5 py-2.5 text-[11px] font-mono text-slate-300">
-            <div class="flex items-center justify-between text-slate-400 mb-1">
-                <span class="uppercase tracking-wider text-[10px]">CANLI LOG</span>
-                <button type="button" onclick="clearTerminalLog()" class="text-[10px] text-cyan-300 hover:underline cursor-pointer">Temizle</button>
-            </div>
-            <div id="terminal-log-box" class="max-h-20 overflow-y-auto space-y-1 pr-1">
-                <div><span class="text-cyan-400">[SİSTEM]</span> ZEKİŞİM tam sürüm hazır. Klasör ve web portalları yüklendi.</div>
-            </div>
-        </div>
     </main>
 
     <!-- Alt Bilgi -->
@@ -729,6 +750,27 @@
         let tunnelActive = true;
         let currentMode = 'zekos';
         let gameAudioCtx = null;
+        let bgMusicStarted = false;
+
+        // Arka plan MP3 dosyasını başlatma (tarayıcı politikası gereği ilk etkileşimde tetiklenir)
+        function initBackgroundMusic() {
+            const audio = document.getElementById('bg-music');
+            if (!audio || isMuted) return;
+            audio.volume = 0.65;
+            if (audio.paused) {
+                audio.play().then(() => {
+                    bgMusicStarted = true;
+                }).catch(() => {});
+            }
+        }
+
+        ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((evt) => {
+            window.addEventListener(evt, () => {
+                if (!bgMusicStarted && !isMuted) {
+                    initBackgroundMusic();
+                }
+            }, { passive: true });
+        });
 
         function ensureGameAudioCtx() {
             if (!gameAudioCtx) {
@@ -741,6 +783,10 @@
                 gameAudioCtx.resume().catch(() => {});
             }
             return gameAudioCtx;
+        }
+
+        function appendTerminalLog() {
+            // Log paneli kaldırıldı; geriye dönük çağrılar için boş bırakıldı
         }
 
         // Jandarma Mehmet, Seyhan & Dmitri ve Usta Erdal oyunları için Türkçe sesli replik motoru
@@ -909,6 +955,17 @@
 
         function toggleMuteState() {
             isMuted = !isMuted;
+            const bgAudio = document.getElementById('bg-music');
+            if (bgAudio) {
+                if (isMuted) {
+                    bgAudio.pause();
+                } else {
+                    bgAudio.volume = 0.65;
+                    bgAudio.play().then(() => {
+                        bgMusicStarted = true;
+                    }).catch(() => {});
+                }
+            }
             if (isMuted && 'speechSynthesis' in window) {
                 try { window.speechSynthesis.cancel(); } catch (_) {}
             }
@@ -939,7 +996,6 @@
             const modes = ['zekos', 'jandarma', 'erdal'];
             const card = document.getElementById('active-stage-card');
             const portalsCard = document.getElementById('external-portals-card');
-            const logCard = document.getElementById('terminal-log-box')?.parentElement;
 
             if (card) {
                 if (mode === 'jandarma' || mode === 'erdal') {
@@ -949,20 +1005,12 @@
                         portalsCard.classList.remove('max-w-2xl');
                         portalsCard.classList.add('max-w-3xl');
                     }
-                    if (logCard) {
-                        logCard.classList.remove('max-w-2xl');
-                        logCard.classList.add('max-w-3xl');
-                    }
                 } else {
                     card.classList.remove('max-w-3xl');
                     card.classList.add('max-w-2xl');
                     if (portalsCard) {
                         portalsCard.classList.remove('max-w-3xl');
                         portalsCard.classList.add('max-w-2xl');
-                    }
-                    if (logCard) {
-                        logCard.classList.remove('max-w-3xl');
-                        logCard.classList.add('max-w-2xl');
                     }
                 }
             }
@@ -1832,6 +1880,7 @@
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.getVoices();
             }
+            initBackgroundMusic();
             resizeBgCanvas();
             animateBgCanvas();
         });
