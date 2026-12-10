@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Turgut’un Eczanesi v3</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;background:#0d2a26;color:#eafff7}
@@ -19,10 +19,15 @@
 .m{display:flex;gap:6px;align-items:center;background:#123f37;border:0;border-radius:8px;padding:4px;font-size:12px;cursor:pointer;color:#eafff7;text-align:left}
 .m img{width:34px;height:24px;object-fit:cover;border-radius:3px}.m small{display:block;opacity:.7}
 #cfg select,#cfg input{width:100%;margin:4px 0}
+canvas{display:block;touch-action:none}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#joy{display:none;position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(6,40,34,.45);border:2px solid #2fbf71;touch-action:none;user-select:none;-webkit-user-select:none}
+#knob{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#2fbf71;pointer-events:none}
+@media (pointer:coarse){#joy{display:block}#help{display:none}#hint{font-size:17px;padding:13px 20px;white-space:nowrap}#opts button{padding:11px 10px}}
+@media (max-width:600px),(max-height:500px){#hud{top:calc(6px + env(safe-area-inset-top));left:6px;right:6px;gap:4px;font-size:12px}.pill{padding:6px 9px}.box{top:84px;right:6px;left:6px;width:auto;max-height:65vh}#msg{top:84px;width:max-content;max-width:92vw;font-size:13px}#dlg{bottom:env(safe-area-inset-bottom);width:100vw;max-height:62vh;max-height:62dvh;padding:9px}#say{font-size:14px}.grid{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div id="hud"><span class="pill">👨‍⚕️ Turgut</span><span class="pill" id="money"></span><span class="pill" id="day"></span><span class="pill" id="served"></span><button class="pill b" id="ordBtn">📦 Sipariş</button><button class="pill b" id="cfgBtn">🖼 Görseller</button></div>
 <div id="help">WASD / oklar: yürü, fareyle sürükle: bak, E: etkileşim</div>
-<button id="hint"></button><div id="msg"></div>
+<button id="hint"></button><div id="joy"><div id="knob"></div></div><div id="msg"></div>
 <div id="cfg" class="box"><b>İlaç görseli yükle</b><select id="cfgMed"></select><input type="file" id="cfgFile" accept="image/*"></div>
 <div id="ord" class="box"><b>Toptancıdan sipariş (5’li koli)</b><div id="ordList"></div></div>
 <div id="dlg"><div id="who"></div><div id="say"></div><div id="opts"></div><div id="meds"></div></div>
@@ -214,14 +219,19 @@ $('cfgMed').innerHTML=MEDS.map(m=>`<option value="${m.id}">${m.id}. ${m.n}</opti
 $('cfgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>loadTex(byId($('cfgMed').value),r.result);r.readAsDataURL(f)};
 $('hint').onclick=()=>act&&act();
 // ===== KONTROLLER VE DÖNGÜ =====
-const K={};let yaw=0,pitch=-.15,drag=0,lx=0,ly=0;
+const K={};let yaw=0,pitch=-.15,drag=0,lx=0,ly=0,lookId=null;
 addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='KeyE'&&act)act()});addEventListener('keyup',e=>K[e.code]=0);
-R.domElement.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;ly=e.clientY});addEventListener('pointerup',()=>drag=0);
-addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lx)*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
-function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
+const J={x:0,y:0,id:null};
+R.domElement.addEventListener('pointerdown',e=>{if(drag)return;drag=1;lookId=e.pointerId;lx=e.clientX;ly=e.clientY});
+addEventListener('pointermove',e=>{if(e.pointerId===J.id)joyMove(e);if(!drag||e.pointerId!==lookId)return;yaw-=(e.clientX-lx)*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY});
+function joyMove(e){const q=$('joy').getBoundingClientRect();let x=(e.clientX-q.left-q.width/2)/45,y=(e.clientY-q.top-q.height/2)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}J.x=x;J.y=y;$('knob').style.transform=`translate(${x*37}px,${y*37}px)`}
+$('joy').addEventListener('pointerdown',e=>{e.preventDefault();J.id=e.pointerId;joyMove(e)});
+const birak=e=>{if(e.pointerId===lookId)drag=0;if(e.pointerId===J.id){J.id=null;J.x=J.y=0;$('knob').style.transform=''}};
+addEventListener('pointerup',birak);addEventListener('pointercancel',birak);
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?85:70;C.updateProjectionMatrix()}addEventListener('resize',size);size();
 let last=performance.now(),wait=1.5;
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;const P=C.position;
- const f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),r=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),sp=3*dt;
+ const f=-J.y+(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),r=J.x+(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),sp=3*dt;
  const nx=Math.max(-3.9,Math.min(3.9,P.x+(-Math.sin(yaw)*f+Math.cos(yaw)*r)*sp)),nz=Math.max(-8.8,Math.min(3.2,P.z+(-Math.cos(yaw)*f-Math.sin(yaw)*r)*sp));
  if(!(Math.abs(nx)<2.35&&nz>.25&&nz<1.35)){P.x=nx;P.z=nz}C.rotation.set(pitch,yaw,0,'YXZ');
  if(npc){const p=npc.g.position;npc.t+=dt;
@@ -233,6 +243,6 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;const P=C.pos
  else if((wait-=dt)<=0&&!cust)newCust(day>=2&&day%2===0&&ramisDone!==day);
  if(talking&&cust){$('who').innerHTML=`<b>${cust.name}</b> ⏳ ${Math.ceil(cust.pat)} sn`;if(d2(P,npc.g.position)>3.8){talking=false;$('dlg').style.display='none'}}
  const cx=context();act=cx&&cx[1];$('hint').style.display=cx?'block':'none';if(cx)$('hint').textContent=cx[0];
- R.render(S,C);requestAnimationFrame(loop)}
+ $('joy').style.visibility=talking?'hidden':'';R.render(S,C);requestAnimationFrame(loop)}
 shelves();hud();requestAnimationFrame(loop);
 </script></body></html>
